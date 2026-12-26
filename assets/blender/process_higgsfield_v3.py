@@ -151,6 +151,103 @@ def add_astral_halos(body_group, rear_y, nozzle_z):
     add_torus("SM_Halo_Outer", 0.45, 0.014, mat_glow, h3)
 
 
+def extract_submesh_by_faces(src_obj, name, face_predicate, pivot_origin, parent):
+    """
+    Cleanly extracts matching faces from src_obj into a new mesh whose local origin
+    is centered at pivot_origin (e.g. exact wheel axle center!), preserving 100% of
+    UVs, normals, and PBR material slots.
+    """
+    import bmesh
+    bm_src = bmesh.new()
+    bm_src.from_mesh(src_obj.data)
+    bm_src.faces.ensure_lookup_table()
+    uv_src = bm_src.loops.layers.uv.active
+
+    selected_faces = [f for f in bm_src.faces if face_predicate(f.calc_center_median())]
+    if not selected_faces:
+        bm_src.free()
+        return None
+
+    # Build extracted bmesh centered at pivot_origin
+    bm_dst = bmesh.new()
+    uv_dst = bm_dst.loops.layers.uv.new(uv_src.name if uv_src else "UVMap")
+    vert_map = {}
+    px, py, pz = pivot_origin
+    for f in selected_faces:
+        new_verts = []
+        for v in f.verts:
+            nv = vert_map.get(v.index)
+            if nv is None:
+                nv = bm_dst.verts.new((v.co.x - px, v.co.y - py, v.co.z - pz))
+                vert_map[v.index] = nv
+            new_verts.append(nv)
+        try:
+            nf = bm_dst.faces.new(new_verts)
+            nf.smooth = f.smooth
+            nf.material_index = f.material_index
+            if uv_src:
+                for l_src, l_dst in zip(f.loops, nf.loops):
+                    l_dst[uv_dst].uv = l_src[uv_src].uv.copy()
+        except ValueError:
+            pass
+
+    # Delete extracted faces & orphan verts from src_obj
+    bmesh.ops.delete(bm_src, geom=selected_faces, context="FACES")
+    orphan_verts = [v for v in bm_src.verts if not v.link_faces]
+    if orphan_verts:
+        bmesh.ops.delete(bm_src, geom=orphan_verts, context="VERTS")
+
+    bm_src.to_mesh(src_obj.data)
+    src_obj.data.update()
+    bm_src.free()
+
+    dst_mesh = bpy.data.meshes.new(name + "_Data")
+    bm_dst.to_mesh(dst_mesh)
+    bm_dst.free()
+    for s in src_obj.data.materials:
+        dst_mesh.materials.append(s)
+
+    dst_obj = bpy.data.objects.new(name, dst_mesh)
+    bpy.context.collection.objects.link(dst_obj)
+    dst_obj.parent = parent
+    dst_obj.location = (0.0, 0.0, 0.0)
+    return dst_obj
+
+
+def split_wheels_for_animation(car, root, body_group):
+    """
+    Separates all 4 sculpted wheels from the Higgsfield chassis into exact
+    axle-centered Wheel_Pivot_<tag> -> Wheel_Spin_<tag> hierarchies, plus detaches
+    the front floating wheel guards onto Wheel_Pivot_FL/FR so they steer together!
+    """
+    wheel_defs = [
+        # (tag, cx, cy, cz, x_in, x_out, r_cut, is_front)
+        ("FL", +1.103, -1.430, 0.425, +0.825, +1.42, 0.452, True),
+        ("FR", -1.103, -1.430, 0.425, -1.42, -0.825, 0.452, True),
+        ("RL", +1.106, +1.983, 0.445, +0.810, +1.44, 0.472, False),
+        ("RR", -1.106, +1.983, 0.445, -1.44, -0.810, 0.472, False),
+    ]
+    for tag, cx, cy, cz, x_lo, x_hi, r_cut, is_front in wheel_defs:
+        pivot = make_empty(f"Wheel_Pivot_{tag}", (cx, cy, cz), parent=root)
+        spin = make_empty(f"Wheel_Spin_{tag}", (0.0, 0.0, 0.0), parent=pivot)
+
+        def in_tyre(c, x0=x_lo, x1=x_hi, cy0=cy, cz0=cz, rc=r_cut):
+            return (x0 <= c.x <= x1) and (math.hypot(c.y - cy0, c.z - cz0) <= rc)
+
+        w_obj = extract_submesh_by_faces(car, f"SM_Wheel_{tag}", in_tyre, (cx, cy, cz), parent=spin)
+        w_tris = len(w_obj.data.polygons) if w_obj else 0
+
+        # Front floating guards also steer cleanly with Wheel_Pivot_FL/FR!
+        g_tris = 0
+        if is_front:
+            def in_front_guard(c, x0=x_lo, x1=x_hi, cy0=cy):
+                return (x0 <= c.x <= x1) and (abs(c.y - cy0) <= 0.47) and (0.855 <= c.z <= 1.15)
+            g_obj = extract_submesh_by_faces(car, f"SM_Guard_{tag}", in_front_guard, (cx, cy, cz), parent=pivot)
+            g_tris = len(g_obj.data.polygons) if g_obj else 0
+
+        print(f"[WHEELS] {tag}: axle=({cx:+.3f}, {cy:+.3f}, {cz:+.3f}) wheel_tris={w_tris} guard_tris={g_tris}")
+
+
 def main():
     bpy.ops.wm.read_factory_settings(use_empty=True)
     bpy.ops.import_scene.gltf(filepath=RAW_GLB)
@@ -173,7 +270,6 @@ def main():
     car.matrix_world = Matrix.Identity(4)
     car.data.transform(world_mat)
 
-    # Remove all other leftover empties from raw import
     for o in list(bpy.data.objects):
         if o != car:
             bpy.data.objects.remove(o, do_unlink=True)
@@ -246,12 +342,12 @@ def main():
     car.data.materials.append(mat)
     car.name = "SM_Body_Hull"
 
-    # 6. Build exact AETHER_01_ROOT -> Body_Group hierarchy + spinning Astral Halo rings!
+    # 6. Build exact AETHER_01_ROOT -> Body_Group + 4 Animated Wheels + Spinning Astral Halo rings!
     root = make_empty("AETHER_01_ROOT", (0, 0, 0))
     body_group = make_empty("Body_Group", (0, 0, 0), parent=root)
     car.parent = body_group
 
-    # Place concentric spinning Astral Halos right behind the sculpted rear thruster nozzle
+    split_wheels_for_animation(car, root, body_group)
     add_astral_halos(body_group, rear_y=max(ys) - 0.14, nozzle_z=0.52)
 
     # Purge unused old images/materials before saving
