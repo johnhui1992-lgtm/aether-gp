@@ -1,0 +1,5 @@
+node_modules/
+.DS_Store
+*.blend1
+assets/higgsfield_v3/pbr_maps/raw_albedo.png
+assets/higgsfield_v3/*.glb

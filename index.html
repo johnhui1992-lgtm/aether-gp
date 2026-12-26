@@ -1,0 +1,2967 @@
+<!doctype html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AETHER GP · 碧藍空域大獎賽</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%23080e1a'/%3E%3Cpath d='M32 10L39 27L58 21L43 38L32 52L21 38L6 21L25 27L32 10Z' fill='none' stroke='%23f5d896' stroke-width='3'/%3E%3Cpath d='M32 20L36 32L32 44L28 32Z' fill='%2338bdf8'/%3E%3C/svg%3E" />
+  <style>
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: rgba(8, 13, 24, 0.45); }
+    ::-webkit-scrollbar-thumb { background: rgba(212, 176, 106, 0.45); border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(245, 216, 150, 0.78); }
+    * { scrollbar-width: thin; scrollbar-color: rgba(212, 176, 106, 0.45) rgba(8, 13, 24, 0.45); }
+    :root {
+      --obsidian: rgba(10, 15, 25, 0.84);
+      --obsidian-strong: rgba(7, 11, 19, 0.94);
+      --obsidian-soft: rgba(14, 21, 34, 0.66);
+      --border: rgba(212, 176, 106, 0.34);
+      --border-subtle: rgba(212, 176, 106, 0.18);
+      --gold: #d4b06a;
+      --gold-bright: #f5d896;
+      --gold-glow: rgba(245, 216, 150, 0.28);
+      --cyan: #38bdf8;
+      --cyan-soft: rgba(56, 189, 248, 0.18);
+      --emerald: #34d399;
+      --amber: #f59e0b;
+      --danger: #f87171;
+      --ink: #f3f6fb;
+      --muted: #98a8c0;
+      --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+      --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+      --safe: clamp(16px, 2.2vw, 28px);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #070d18;
+      color: var(--ink);
+      font-family: 'Inter', 'SF Pro Display', 'Segoe UI', 'PingFang TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    [hidden], .hidden { display: none !important; }
+    .tabular { font-variant-numeric: tabular-nums; }
+
+    #game-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      display: block;
+      z-index: 1;
+      touch-action: none;
+    }
+
+    /* ============================================================
+       SHARED COMMERCIAL DESIGN SYSTEM (Obsidian Glass + Brushed Gold)
+       ============================================================ */
+    .glass-panel {
+      background: linear-gradient(165deg, rgba(16, 23, 38, 0.88), rgba(8, 12, 22, 0.90));
+      border: 1px solid var(--border);
+      box-shadow: 0 18px 46px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    .kbd-cap {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 22px;
+      height: 20px;
+      padding: 0 6px;
+      border-radius: 3px;
+      border: 1px solid rgba(212, 176, 106, 0.48);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--gold-bright);
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      line-height: 1;
+    }
+
+    .ag-btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 16px;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      background: rgba(13, 21, 35, 0.82);
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      cursor: pointer;
+      transition: transform 140ms var(--ease-out), background 160ms var(--ease-out), border-color 160ms var(--ease-out), color 160ms var(--ease-out), box-shadow 160ms var(--ease-out);
+    }
+    .ag-btn:focus-visible {
+      outline: 2px solid var(--gold-bright);
+      outline-offset: 2px;
+    }
+    .ag-btn:active { transform: scale(0.97); }
+    .ag-btn:disabled { opacity: 0.42; cursor: not-allowed; }
+
+    @media (hover: hover) and (pointer: fine) {
+      .ag-btn:not(.primary):not(:disabled):hover {
+        border-color: var(--gold-bright);
+        background: rgba(26, 38, 60, 0.94);
+        box-shadow: 0 0 18px rgba(212, 176, 106, 0.18);
+      }
+    }
+
+    .ag-btn.primary {
+      background: linear-gradient(135deg, #f3d794 0%, #c89b49 52%, #a2772c 100%);
+      color: #09111f;
+      border-color: #fff2cc;
+      font-weight: 900;
+      letter-spacing: 0.8px;
+      box-shadow: 0 6px 24px rgba(212, 176, 106, 0.34);
+    }
+    @media (hover: hover) and (pointer: fine) {
+      .ag-btn.primary:not(:disabled):hover {
+        filter: brightness(1.07);
+        box-shadow: 0 8px 30px rgba(245, 216, 150, 0.48);
+      }
+    }
+
+    .ag-btn.chamfer {
+      clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
+      border-radius: 0;
+      padding: 11px 22px;
+    }
+
+    .ag-btn.active {
+      border-color: var(--gold-bright);
+      background: linear-gradient(135deg, rgba(212, 176, 106, 0.24), rgba(56, 189, 248, 0.14));
+      color: #fff;
+    }
+
+    .eyebrow {
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--gold);
+    }
+
+    /* ============================================================
+       BOOT LOADING SCREEN
+       ============================================================ */
+    #loading-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      background: radial-gradient(circle at 50% 42%, #13223b 0%, #070d18 74%);
+      transition: opacity 320ms var(--ease-out), visibility 320ms var(--ease-out);
+    }
+    #loading-screen.done { opacity: 0; visibility: hidden; pointer-events: none; }
+    .load-ring {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      border: 2px solid rgba(212, 176, 106, 0.2);
+      border-top-color: var(--gold-bright);
+      border-right-color: var(--cyan);
+      animation: aether-spin 0.8s linear infinite;
+    }
+    @keyframes aether-spin { to { transform: rotate(360deg); } }
+    .load-title { font-size: 19px; font-weight: 900; letter-spacing: 4px; color: var(--gold-bright); }
+    .load-bar { width: min(240px, 68vw); height: 3px; background: rgba(255, 255, 255, 0.1); overflow: hidden; }
+    #load-bar-fill {
+      height: 100%;
+      width: 40%;
+      background: linear-gradient(90deg, var(--cyan), var(--gold-bright));
+      transition: width 240ms var(--ease-out);
+    }
+    #load-status { font-size: 12px; color: var(--muted); letter-spacing: 0.6px; }
+
+    /* ============================================================
+       DIAGONAL STINGER TRANSITION OVERLAY
+       ============================================================ */
+    #scene-transition {
+      position: fixed;
+      inset: 0;
+      z-index: 9000;
+      pointer-events: none;
+      overflow: hidden;
+      opacity: 0;
+      visibility: hidden;
+    }
+    #scene-transition.active { pointer-events: auto; visibility: visible; }
+    .stinger-blade {
+      position: absolute;
+      inset: -12% -20%;
+      transform: skewX(-16deg) translateX(-115%);
+      will-change: transform;
+    }
+    .stinger-blade.back {
+      background: linear-gradient(125deg, #060b14 0%, #0d1a30 58%, #070d18 100%);
+      border-right: 2px solid rgba(245, 216, 150, 0.72);
+      box-shadow: 0 0 60px rgba(212, 176, 106, 0.25);
+    }
+    .stinger-blade.accent {
+      background: linear-gradient(90deg, transparent 78%, rgba(245, 216, 150, 0.22) 96%, rgba(56, 189, 248, 0.35) 100%);
+    }
+    .stinger-content {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      text-align: center;
+      padding: 24px;
+      opacity: 0;
+    }
+    .stinger-crest { width: 58px; height: 34px; opacity: 0.95; }
+    #scene-transition-label {
+      font-size: 18px;
+      font-weight: 900;
+      letter-spacing: 3px;
+      color: var(--gold-bright);
+      text-shadow: 0 2px 20px rgba(212, 176, 106, 0.35);
+    }
+    #scene-transition-tip {
+      font-size: 12px;
+      color: var(--muted);
+      letter-spacing: 0.6px;
+      max-width: 460px;
+    }
+
+    /* ============================================================
+       SCREEN 0: SPLASH SCREEN (PRESS ANY KEY)
+       ============================================================ */
+    #splash-ui {
+      position: fixed;
+      inset: 0;
+      z-index: 30;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      padding-bottom: clamp(46px, 9vh, 96px);
+      background: radial-gradient(circle at 50% 42%, rgba(7, 13, 24, 0.08) 0%, rgba(7, 13, 24, 0.64) 100%);
+      cursor: pointer;
+    }
+    .splash-center {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      text-align: center;
+      margin-bottom: clamp(28px, 6vh, 62px);
+    }
+    .splash-crest {
+      width: clamp(104px, 12vw, 148px);
+      height: auto;
+      filter: drop-shadow(0 6px 24px rgba(245, 216, 150, 0.42));
+    }
+    .splash-title {
+      font-size: clamp(40px, 6vw, 66px);
+      font-weight: 900;
+      letter-spacing: 9px;
+      color: var(--gold-bright);
+      text-shadow: 0 8px 34px rgba(0, 0, 0, 0.72), 0 0 28px rgba(245, 216, 150, 0.25);
+      line-height: 1;
+      padding-left: 9px;
+    }
+    .splash-rule {
+      width: min(320px, 62vw);
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--gold-bright), transparent);
+      margin: 4px 0;
+    }
+    .splash-sub {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 4px;
+      color: rgba(243, 246, 251, 0.86);
+      text-transform: uppercase;
+    }
+    .splash-prompt {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 26px;
+      border: 1px solid rgba(245, 216, 150, 0.45);
+      background: rgba(8, 13, 24, 0.62);
+      color: var(--gold-bright);
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 3px;
+      clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
+      animation: prompt-pulse 2.2s ease-in-out infinite;
+    }
+    @keyframes prompt-pulse {
+      0%, 100% { opacity: 0.72; transform: translateY(0); }
+      50% { opacity: 1; transform: translateY(-2px); box-shadow: 0 0 24px rgba(245, 216, 150, 0.25); }
+    }
+
+    /* ============================================================
+       SCREEN 1: MINIMALIST COMMERCIAL TITLE MENU (Concept ① Top)
+       ============================================================ */
+    #title-ui {
+      position: fixed;
+      inset: 0;
+      z-index: 26;
+      display: flex;
+      pointer-events: none;
+    }
+    .title-sidebar {
+      width: min(370px, 86vw);
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: clamp(28px, 5vh, 52px) clamp(24px, 3vw, 38px) clamp(22px, 3vh, 32px);
+      background: linear-gradient(90deg, rgba(8, 12, 22, 0.94) 0%, rgba(10, 16, 28, 0.86) 82%, rgba(10, 16, 28, 0.62) 100%);
+      border-right: 1px solid rgba(212, 176, 106, 0.42);
+      box-shadow: 24px 0 64px rgba(0, 0, 0, 0.52);
+      pointer-events: auto;
+      position: relative;
+    }
+    .title-sidebar::after {
+      content: '';
+      position: absolute;
+      top: 10%;
+      bottom: 10%;
+      right: -1px;
+      width: 2px;
+      background: linear-gradient(180deg, transparent, var(--gold-bright) 35%, var(--gold-bright) 65%, transparent);
+      opacity: 0.65;
+    }
+    .title-brand {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 6px;
+    }
+    .title-crest { width: 72px; height: auto; margin-bottom: 2px; }
+    .title-logo {
+      font-size: clamp(28px, 3vw, 36px);
+      font-weight: 900;
+      letter-spacing: 4.5px;
+      color: var(--gold-bright);
+      line-height: 1.05;
+    }
+    .title-divider {
+      width: 100%;
+      height: 1px;
+      margin-top: 8px;
+      background: linear-gradient(90deg, var(--gold-bright), rgba(212, 176, 106, 0.14));
+    }
+    .title-sub {
+      font-size: 11.5px;
+      color: var(--muted);
+      letter-spacing: 1.2px;
+      margin-top: 4px;
+    }
+
+    .title-nav {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin: auto 0;
+    }
+    .title-item {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      padding: 15px 18px 15px 20px;
+      background: transparent;
+      border: 1px solid transparent;
+      border-left: 3px solid rgba(212, 176, 106, 0.18);
+      color: rgba(243, 246, 251, 0.72);
+      text-align: left;
+      cursor: pointer;
+      transition: transform 160ms var(--ease-out), background 160ms var(--ease-out), color 160ms var(--ease-out), border-color 160ms var(--ease-out);
+    }
+    .title-item-main {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .title-item-zh {
+      font-size: 16.5px;
+      font-weight: 800;
+      letter-spacing: 2px;
+    }
+    .title-item-en {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 2.2px;
+      text-transform: uppercase;
+      opacity: 0.62;
+    }
+    .title-item-arrow {
+      font-size: 18px;
+      font-weight: 700;
+      opacity: 0;
+      transform: translateX(-6px);
+      transition: opacity 160ms var(--ease-out), transform 160ms var(--ease-out);
+      color: var(--gold-bright);
+    }
+    .title-item.selected,
+    .title-item:focus-visible {
+      outline: none;
+      color: var(--gold-bright);
+      background: linear-gradient(90deg, rgba(212, 176, 106, 0.22) 0%, rgba(212, 176, 106, 0.04) 85%, transparent 100%);
+      border-left-color: var(--gold-bright);
+      border-top-color: rgba(212, 176, 106, 0.22);
+      border-bottom-color: rgba(212, 176, 106, 0.22);
+      transform: translateX(4px);
+    }
+    .title-item.selected .title-item-arrow,
+    .title-item:focus-visible .title-item-arrow {
+      opacity: 1;
+      transform: translateX(0);
+    }
+    .title-item:active { transform: translateX(4px) scale(0.985); }
+
+    .title-foot {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border-subtle);
+    }
+    .title-status-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+    .title-status-row strong { color: var(--cyan); font-weight: 700; }
+    .title-hints {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .title-hints span { display: inline-flex; align-items: center; gap: 5px; }
+
+    /* ============================================================
+       SCREEN 2: AIRSHIP DECK HUB (Concept ① Bottom)
+       ============================================================ */
+    #airship-ui {
+      position: fixed;
+      inset: 0;
+      z-index: 22;
+      pointer-events: none;
+    }
+    .airship-top-left {
+      position: absolute;
+      top: var(--safe);
+      left: var(--safe);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      pointer-events: auto;
+    }
+    .airship-speed-chip {
+      padding: 8px 13px;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.8px;
+      color: var(--gold-bright);
+      border-radius: 3px;
+    }
+
+    /* Slim Translucent Sky Compass (Top Center) */
+    #airship-compass {
+      position: absolute;
+      top: var(--safe);
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 3px;
+      pointer-events: auto;
+      background: linear-gradient(180deg, rgba(9, 14, 24, 0.78), rgba(9, 14, 24, 0.56));
+      border: 1px solid var(--border-subtle);
+      border-top: 1px solid rgba(245, 216, 150, 0.45);
+    }
+    .compass-chip {
+      padding: 5px 10px;
+      border: 1px solid rgba(212, 176, 106, 0.22);
+      border-radius: 2px;
+      background: rgba(15, 24, 40, 0.62);
+      color: var(--ink);
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      transition: border-color 140ms var(--ease-out), background 140ms var(--ease-out);
+    }
+    .compass-chip.targeted {
+      border-color: var(--cyan);
+      background: rgba(56, 189, 248, 0.22);
+      color: #fff;
+    }
+    .compass-chip.discovered { border-color: rgba(245, 216, 150, 0.55); }
+    .compass-dist { color: var(--gold-bright); font-variant-numeric: tabular-nums; }
+
+    /* Top-Right Bridge Toggle */
+    .airship-top-right {
+      position: absolute;
+      top: var(--safe);
+      right: var(--safe);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      pointer-events: auto;
+    }
+    .airship-top-right .ag-btn {
+      height: 40px;
+      padding: 0 14px;
+    }
+    #btn-bridge-toggle {
+      border-color: rgba(245, 216, 150, 0.52);
+    }
+
+    /* Right Collapsible Bridge Menu Drawer (Concept ① Bottom) */
+    #bridge-drawer {
+      position: absolute;
+      top: calc(var(--safe) + 48px);
+      right: var(--safe);
+      width: 224px;
+      padding: 12px;
+      border-radius: 4px;
+      pointer-events: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      transform-origin: top right;
+      transition: opacity 200ms var(--ease-out), transform 200ms var(--ease-out), visibility 200ms var(--ease-out);
+    }
+    #bridge-drawer.closed {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transform: translateX(18px) scale(0.97);
+    }
+    .bridge-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 2px 4px 8px;
+      border-bottom: 1px solid var(--border-subtle);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 1.8px;
+      color: var(--gold-bright);
+    }
+    .bridge-tile {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid rgba(212, 176, 106, 0.22);
+      border-radius: 3px;
+      background: rgba(16, 25, 42, 0.72);
+      color: var(--ink);
+      text-align: left;
+      cursor: pointer;
+      transition: transform 140ms var(--ease-out), border-color 140ms var(--ease-out), background 140ms var(--ease-out);
+    }
+    @media (hover: hover) and (pointer: fine) {
+      .bridge-tile:hover {
+        border-color: var(--gold-bright);
+        background: linear-gradient(90deg, rgba(212, 176, 106, 0.2), rgba(16, 25, 42, 0.88));
+        transform: translateX(-2px);
+      }
+    }
+    .bridge-tile:active { transform: scale(0.97); }
+    .bridge-tile-icon {
+      width: 28px;
+      height: 28px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid rgba(212, 176, 106, 0.32);
+      background: rgba(245, 216, 150, 0.08);
+      color: var(--gold-bright);
+      font-size: 14px;
+      flex-shrink: 0;
+    }
+    .bridge-tile-txt { display: flex; flex-direction: column; gap: 1px; }
+    .bridge-tile-txt strong { font-size: 13px; font-weight: 800; letter-spacing: 0.6px; }
+    .bridge-tile-txt small { font-size: 10px; color: var(--muted); letter-spacing: 0.8px; }
+
+    /* Bottom-Left Angled Radar Scout & Mooring Card (Concept ① Bottom) */
+    #airship-scout-card {
+      position: absolute;
+      bottom: calc(var(--safe) + 34px);
+      left: var(--safe);
+      width: min(332px, 86vw);
+      padding: 14px 16px;
+      border-radius: 4px;
+      pointer-events: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      border-left: 3px solid var(--gold-bright);
+    }
+    .scout-top {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .radar-dial {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      border: 1px solid rgba(245, 216, 150, 0.5);
+      background: radial-gradient(circle, rgba(56, 189, 248, 0.14) 0%, rgba(8, 14, 24, 0.9) 70%);
+      position: relative;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .radar-dial::before {
+      content: '';
+      position: absolute;
+      inset: 8px;
+      border-radius: 50%;
+      border: 1px dashed rgba(212, 176, 106, 0.35);
+    }
+    .radar-sweep {
+      position: absolute;
+      inset: 0;
+      background: conic-gradient(from 0deg, rgba(245, 216, 150, 0.5) 0deg, rgba(56, 189, 248, 0.08) 55deg, transparent 70deg);
+      animation: aether-spin 3.2s linear infinite;
+    }
+    .scout-eyebrow { font-size: 10.5px; letter-spacing: 1px; font-weight: 800; color: var(--cyan); }
+    .scout-title { font-size: 16px; font-weight: 900; color: var(--gold-bright); margin-top: 2px; }
+    .scout-meta { font-size: 12px; color: var(--ink); line-height: 1.45; }
+    .scout-rec {
+      font-size: 11px;
+      color: #a7f3d0;
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(52, 211, 153, 0.28);
+      padding: 5px 8px;
+    }
+
+    .airship-hint {
+      position: absolute;
+      bottom: var(--safe);
+      left: 50%;
+      transform: translateX(-50%);
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 11px;
+      color: rgba(243, 246, 251, 0.8);
+      background: rgba(8, 14, 24, 0.64);
+      border: 1px solid var(--border-subtle);
+      padding: 5px 14px;
+      white-space: nowrap;
+      pointer-events: none;
+    }
+
+    /* Photo Mode Bar & Arrival Toast */
+    #photo-mode-bar {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 42;
+      display: flex;
+      gap: 10px;
+      padding: 8px 14px;
+      pointer-events: auto;
+    }
+
+    /* Brass Optical x Modern Sky-Telemetry Telescope Viewfinder (#telescope-ui) */
+    #telescope-ui {
+      position: fixed;
+      inset: 0;
+      z-index: 38;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .scope-vignette {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(
+        circle at 50% 50%,
+        rgba(8, 13, 24, 0) 46%,
+        rgba(8, 13, 24, 0.16) 58%,
+        rgba(4, 7, 14, 0.86) 72%,
+        rgba(2, 4, 9, 0.96) 82%
+      );
+      pointer-events: none;
+    }
+    .scope-ring-svg {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: min(95vh, 95vw);
+      height: min(95vh, 95vw);
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      opacity: 0.92;
+    }
+    .scope-meta-tl {
+      position: absolute;
+      top: var(--safe);
+      left: var(--safe);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 1.6px;
+      color: rgba(245, 216, 150, 0.85);
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.8);
+    }
+    .scope-meta-tl small {
+      color: var(--muted);
+      font-size: 10px;
+      letter-spacing: 1px;
+    }
+
+    /* Top-Center Bearing Tape */
+    .scope-bearing-bar {
+      position: absolute;
+      top: var(--safe);
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+    .scope-bearing-strip {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      padding: 6px 22px;
+      background: linear-gradient(90deg, transparent, rgba(8, 14, 24, 0.78) 20%, rgba(8, 14, 24, 0.78) 80%, transparent);
+      border-bottom: 1px solid rgba(245, 216, 150, 0.35);
+      font-size: 11.5px;
+      font-weight: 800;
+      letter-spacing: 1.2px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .scope-bearing-strip .b-center {
+      font-size: 14px;
+      color: var(--gold-bright);
+      min-width: 34px;
+      text-align: center;
+    }
+    .scope-caret {
+      width: 0;
+      height: 0;
+      border-left: 5px solid transparent;
+      border-right: 5px solid transparent;
+      border-bottom: 6px solid var(--gold-bright);
+    }
+
+    /* Right Inner Vertical Magnification Scale (2x -> 12x) */
+    .scope-zoom-rail {
+      position: absolute;
+      right: clamp(28px, 6vw, 88px);
+      top: 50%;
+      transform: translateY(-50%);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      pointer-events: auto;
+    }
+    .scope-zoom-readout {
+      text-align: right;
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+    .scope-zoom-readout small {
+      font-size: 9px;
+      letter-spacing: 1.6px;
+      color: var(--muted);
+      font-weight: 800;
+    }
+    #scope-zoom-val {
+      font-size: 20px;
+      font-weight: 900;
+      color: var(--gold-bright);
+      font-variant-numeric: tabular-nums;
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.75);
+    }
+    .scope-zoom-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+    .scope-zoom-btn {
+      width: 24px;
+      height: 24px;
+      border: 1px solid rgba(212, 176, 106, 0.42);
+      background: rgba(9, 15, 26, 0.76);
+      color: var(--gold-bright);
+      font-size: 13px;
+      font-weight: 900;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .scope-zoom-btn:active { transform: scale(0.92); }
+    .scope-zoom-track {
+      width: 4px;
+      height: 156px;
+      background: rgba(245, 216, 150, 0.22);
+      position: relative;
+      border-radius: 2px;
+    }
+    #scope-zoom-fill {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 25%;
+      background: linear-gradient(180deg, var(--gold-bright), var(--cyan));
+      border-radius: 2px;
+    }
+    #scope-zoom-thumb {
+      position: absolute;
+      left: 50%;
+      bottom: 25%;
+      width: 14px;
+      height: 5px;
+      border-radius: 2px;
+      background: #fff8e1;
+      box-shadow: 0 0 12px rgba(245, 216, 150, 0.9);
+      transform: translate(-50%, 50%);
+    }
+
+    /* Center Diamond Optical Reticle + Lock Callout */
+    #scope-reticle {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 84px;
+      height: 84px;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      transition: transform 180ms var(--ease-out);
+    }
+    #scope-reticle .ret-outer {
+      position: absolute;
+      inset: 8px;
+      border: 1.5px solid rgba(245, 216, 150, 0.48);
+      transform: rotate(45deg);
+      transition: border-color 180ms var(--ease-out), box-shadow 180ms var(--ease-out), transform 180ms var(--ease-out);
+    }
+    #scope-reticle .ret-inner {
+      position: absolute;
+      inset: 28px;
+      border: 1px solid rgba(56, 189, 248, 0.65);
+      transform: rotate(45deg);
+    }
+    #scope-reticle .ret-dot {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: var(--gold-bright);
+      transform: translate(-50%, -50%);
+    }
+    #scope-reticle.locked {
+      transform: translate(-50%, -50%) scale(1.08);
+    }
+    #scope-reticle.locked .ret-outer {
+      border-color: var(--gold-bright);
+      border-width: 2px;
+      box-shadow: 0 0 22px rgba(245, 216, 150, 0.55), inset 0 0 12px rgba(245, 216, 150, 0.2);
+    }
+
+    /* Connected Lock-On Island Scout Callout Card */
+    #scope-lock-card {
+      position: absolute;
+      top: calc(50% + 48px);
+      left: calc(50% + 58px);
+      width: min(286px, 42vw);
+      padding: 13px 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      pointer-events: auto;
+      border-top: 2px solid var(--gold-bright);
+    }
+    #scope-lock-card::before {
+      content: '';
+      position: absolute;
+      top: -34px;
+      left: -34px;
+      width: 46px;
+      height: 1.5px;
+      background: var(--gold-bright);
+      transform: rotate(45deg);
+      transform-origin: left center;
+      opacity: 0.78;
+      pointer-events: none;
+    }
+    .scope-lock-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      border-bottom: 1px solid var(--border-subtle);
+      padding-bottom: 6px;
+    }
+    #scope-lock-name {
+      font-size: 14.5px;
+      font-weight: 900;
+      color: var(--gold-bright);
+    }
+    #scope-lock-dist {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--cyan);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    #scope-lock-meta {
+      font-size: 11.5px;
+      color: var(--ink);
+      line-height: 1.4;
+    }
+    #scope-lock-rec {
+      font-size: 11px;
+      color: #a7f3d0;
+    }
+
+    /* Bottom-Center Ultra-Minimal Shutter Bar */
+    .scope-bottom-bar {
+      position: absolute;
+      bottom: var(--safe);
+      left: 50%;
+      transform: translateX(-50%);
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 7px 14px;
+      pointer-events: auto;
+      white-space: nowrap;
+    }
+    .scope-sep { width: 1px; height: 18px; background: var(--border-subtle); }
+    #scope-flash {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      background: #ffffff;
+      opacity: 0;
+      pointer-events: none;
+    }
+    #airship-arrival-toast {
+      position: fixed;
+      top: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 60;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 16px;
+      border-color: var(--gold-bright);
+      pointer-events: auto;
+    }
+
+    /* Star Map Overlay */
+    #starmap-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 55;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(5, 9, 17, 0.72);
+      padding: 20px;
+    }
+    .starmap-box {
+      width: min(760px, 94vw);
+      padding: 22px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .starmap-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border-subtle);
+      padding-bottom: 12px;
+    }
+    .starmap-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+    }
+    .island-card {
+      padding: 14px;
+      border: 1px solid var(--border-subtle);
+      background: rgba(14, 22, 37, 0.8);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .island-card.discovered { border-color: rgba(245, 216, 150, 0.55); }
+    .island-card h3 { font-size: 15px; color: var(--gold-bright); font-weight: 800; }
+    .island-card p { font-size: 12px; color: var(--muted); line-height: 1.45; }
+    .island-card-actions { display: flex; flex-direction: column; gap: 6px; margin-top: auto; padding-top: 6px; }
+
+    /* ============================================================
+       SCREEN 3: PURE 3-CAR HANGAR SHOWROOM (Concept ② Top)
+       ============================================================ */
+    #paddock-ui {
+      position: fixed;
+      inset: 0;
+      z-index: 22;
+      pointer-events: none;
+    }
+    .hangar-topbar {
+      position: absolute;
+      top: var(--safe);
+      left: var(--safe);
+      right: var(--safe);
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 12px;
+    }
+    .hangar-top-left { justify-self: start; display: flex; align-items: center; gap: 10px; pointer-events: auto; }
+    .hangar-top-right { justify-self: end; display: flex; align-items: center; gap: 10px; pointer-events: auto; }
+
+    /* Centered 3 Angled Saved Setup Preset Pills + Save Action */
+    .preset-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      pointer-events: auto;
+    }
+    .car-slot-tabs {
+      display: flex;
+      gap: 5px;
+    }
+    .car-slot-btn {
+      padding: 8px 18px;
+      clip-path: polygon(9px 0, 100% 0, calc(100% - 9px) 100%, 0 100%);
+      border: none;
+      background: rgba(12, 19, 32, 0.84);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1px;
+      box-shadow: inset 0 0 0 1px rgba(212, 176, 106, 0.25);
+      transition: transform 140ms var(--ease-out), background 160ms var(--ease-out), color 160ms var(--ease-out);
+    }
+    .car-slot-btn small { font-size: 9.5px; font-weight: 700; opacity: 0.78; letter-spacing: 0.4px; }
+    .car-slot-btn.active {
+      background: linear-gradient(135deg, #f3d794 0%, #c89b49 100%);
+      color: #081120;
+    }
+    .car-slot-btn:active { transform: scale(0.97); }
+    #btn-preset-save {
+      padding: 8px 14px;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+    #btn-preset-save.dirty {
+      background: linear-gradient(135deg, #f3d794 0%, #c89b49 100%);
+      color: #09111f;
+      border-color: #fff2cc;
+      box-shadow: 0 0 18px rgba(245, 216, 150, 0.4);
+    }
+    #btn-preset-revert {
+      padding: 8px 10px;
+      font-size: 12px;
+    }
+
+    /* Bottom-Left Hangar Camera Presets */
+    .hangar-cam-bar {
+      position: absolute;
+      bottom: var(--safe);
+      left: var(--safe);
+      display: flex;
+      gap: 6px;
+      padding: 6px;
+      pointer-events: auto;
+    }
+    .cam-preset-btn {
+      padding: 8px 12px;
+      border: 1px solid rgba(212, 176, 106, 0.22);
+      background: rgba(11, 18, 30, 0.78);
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: border-color 140ms var(--ease-out), color 140ms var(--ease-out), background 140ms var(--ease-out);
+    }
+    .cam-preset-btn.active {
+      border-color: var(--gold-bright);
+      background: rgba(212, 176, 106, 0.2);
+      color: var(--gold-bright);
+    }
+
+    /* Right Ultra-Clean Minimal Tuning Drawer */
+    #paddock-panel {
+      position: absolute;
+      top: calc(var(--safe) + 56px);
+      right: var(--safe);
+      bottom: var(--safe);
+      width: min(296px, 88vw);
+      display: flex;
+      flex-direction: column;
+      padding: 14px 15px;
+      gap: 11px;
+      pointer-events: auto;
+      overflow: hidden;
+    }
+    .panel-head-min {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border-subtle);
+      padding-bottom: 8px;
+    }
+    .panel-head-min h2 { font-size: 15px; font-weight: 900; letter-spacing: 1px; color: var(--gold-bright); }
+    .panel-head-min span { font-size: 11px; color: var(--cyan); font-weight: 700; }
+
+    .part-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+    }
+    .part-tab {
+      padding: 7px 4px;
+      border: 1px solid var(--border-subtle);
+      background: rgba(14, 22, 36, 0.72);
+      color: var(--muted);
+      font-size: 11.5px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 140ms var(--ease-out);
+    }
+    .part-tab.active {
+      border-color: var(--gold-bright);
+      background: rgba(212, 176, 106, 0.2);
+      color: var(--gold-bright);
+    }
+
+    #part-list {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      padding-right: 2px;
+    }
+    .part-card {
+      width: 100%;
+      text-align: left;
+      padding: 10px 12px;
+      border: 1px solid rgba(212, 176, 106, 0.2);
+      background: rgba(14, 23, 38, 0.72);
+      color: var(--ink);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      transition: border-color 140ms var(--ease-out), background 140ms var(--ease-out), transform 120ms var(--ease-out);
+    }
+    .part-card:active { transform: scale(0.985); }
+    @media (hover: hover) and (pointer: fine) {
+      .part-card:hover { border-color: rgba(245, 216, 150, 0.65); background: rgba(24, 37, 58, 0.9); }
+    }
+    .part-card.equipped {
+      border-color: var(--gold-bright);
+      background: linear-gradient(125deg, rgba(212, 176, 106, 0.22), rgba(14, 23, 38, 0.9));
+    }
+    .part-card-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+    .part-name { font-size: 13.5px; font-weight: 800; display: inline-flex; align-items: center; gap: 7px; }
+    .swatch { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+    .part-tag {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 7px;
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--gold-bright);
+      letter-spacing: 0.4px;
+    }
+    .part-card.equipped .part-tag { background: var(--gold-bright); color: #09111f; }
+    .part-chips { display: flex; gap: 6px; flex-wrap: wrap; }
+    .part-chip {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 6px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .part-chip.pos { color: var(--emerald); border-color: rgba(52, 211, 153, 0.28); background: rgba(16, 185, 129, 0.1); }
+    .part-chip.neg { color: #fca5a5; border-color: rgba(248, 113, 113, 0.26); background: rgba(239, 68, 68, 0.08); }
+
+    /* Telemetry Impact Bars */
+    .impact-section {
+      padding-top: 10px;
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .impact-title {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.8px;
+      color: var(--gold);
+    }
+    .metric-row { display: flex; flex-direction: column; gap: 3px; }
+    .metric-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .metric-val { color: var(--ink); font-weight: 800; font-variant-numeric: tabular-nums; }
+    .delta-pos { color: var(--emerald); margin-left: 5px; font-weight: 900; }
+    .delta-neg { color: var(--danger); margin-left: 5px; font-weight: 900; }
+    .metric-track { height: 4px; background: rgba(255, 255, 255, 0.1); overflow: hidden; }
+    .metric-fill { height: 100%; transition: width 220ms var(--ease-out); }
+    .fill-speed { background: linear-gradient(90deg, #38bdf8, #818cf8); }
+    .fill-grip { background: linear-gradient(90deg, #10b981, #34d399); }
+    .fill-accel { background: linear-gradient(90deg, #f59e0b, #f5d896); }
+    .fill-heat { background: linear-gradient(90deg, #fb923c, #ef4444); }
+
+    /* ============================================================
+       SCREEN 4: PRE-RACE BRIEFING (Concept ② Bottom)
+       ============================================================ */
+    #briefing-ui {
+      position: fixed;
+      inset: 0;
+      z-index: 24;
+      pointer-events: none;
+      background: linear-gradient(90deg, rgba(7, 12, 22, 0.82) 0%, rgba(7, 12, 22, 0.34) 44%, rgba(7, 12, 22, 0.08) 100%);
+    }
+    .briefing-left {
+      position: absolute;
+      top: var(--safe);
+      bottom: var(--safe);
+      left: var(--safe);
+      width: min(390px, 90vw);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      pointer-events: auto;
+    }
+    .briefing-card {
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .briefing-circuit-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .briefing-circuit-name {
+      font-size: 20px;
+      font-weight: 900;
+      letter-spacing: 1px;
+      color: var(--gold-bright);
+    }
+    .briefing-circuit-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+    .briefing-map-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 12px;
+      background: rgba(7, 12, 22, 0.65);
+      border: 1px solid var(--border-subtle);
+    }
+    #briefing-map { display: block; width: 146px; height: 92px; }
+    .briefing-records {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 11.5px;
+      flex: 1;
+    }
+    .briefing-records div { display: flex; justify-content: space-between; gap: 6px; }
+    .briefing-records span { color: var(--muted); }
+    .briefing-records strong { color: var(--ink); font-variant-numeric: tabular-nums; }
+
+    .brief-seg-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+    .brief-seg-row.two { grid-template-columns: 1fr 1fr; }
+    .brief-chip {
+      padding: 9px 8px;
+      border: 1px solid var(--border-subtle);
+      background: rgba(14, 22, 36, 0.78);
+      color: var(--muted);
+      font-size: 11.5px;
+      font-weight: 800;
+      cursor: pointer;
+      text-align: center;
+      transition: all 140ms var(--ease-out);
+    }
+    .brief-chip.active {
+      border-color: var(--gold-bright);
+      background: linear-gradient(135deg, rgba(212, 176, 106, 0.24), rgba(56, 189, 248, 0.12));
+      color: var(--gold-bright);
+    }
+
+    .briefing-grid-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      background: rgba(14, 22, 37, 0.85);
+      border: 1px solid var(--border-subtle);
+    }
+    .grid-badge {
+      font-size: 24px;
+      font-weight: 900;
+      color: var(--gold-bright);
+      letter-spacing: 1px;
+      font-variant-numeric: tabular-nums;
+    }
+    .briefing-bottom-right {
+      position: absolute;
+      right: var(--safe);
+      bottom: var(--safe);
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 10px;
+      pointer-events: auto;
+    }
+    #btn-briefing-launch {
+      padding: 16px 38px;
+      font-size: 16px;
+      letter-spacing: 2px;
+    }
+    #briefing-wet-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 10px;
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(52, 211, 153, 0.55);
+      font-size: 11px;
+      color: #d1fae5;
+      line-height: 1.35;
+    }
+    #briefing-wet-banner.keep-dry {
+      background: rgba(245, 158, 11, 0.14);
+      border-color: rgba(251, 191, 36, 0.58);
+      color: #fef3c7;
+    }
+    #btn-briefing-keep-dry {
+      flex-shrink: 0;
+      padding: 4px 8px;
+      font-size: 10.5px;
+      height: 26px;
+    }
+
+    /* ============================================================
+       SCREEN 5: BROADCAST TELEMETRY RACING HUD (Concept ③ Top)
+       ============================================================ */
+    #racing-ui {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      pointer-events: none;
+    }
+
+    /* High-Speed Peripheral Radial Speed-Lines (GPU opacity only) */
+    #hud-speedlines {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      opacity: 0;
+      will-change: opacity;
+      background:
+        radial-gradient(ellipse 68% 64% at 50% 50%, transparent 56%, rgba(56, 189, 248, 0.16) 84%, rgba(245, 216, 150, 0.28) 100%),
+        repeating-conic-gradient(from 0deg at 50% 50%,
+          rgba(255, 255, 255, 0.22) 0deg 0.45deg,
+          transparent 0.45deg 7.5deg);
+      -webkit-mask-image: radial-gradient(ellipse 66% 62% at 50% 50%, transparent 58%, #000 88%);
+      mask-image: radial-gradient(ellipse 66% 62% at 50% 50%, transparent 58%, #000 88%);
+      transition: opacity 90ms linear;
+    }
+
+    /* Top-Left F1 Live Timing Tower */
+    #hud-tower {
+      position: absolute;
+      top: var(--safe);
+      left: var(--safe);
+      width: 244px;
+      pointer-events: none;
+    }
+    #hud-timing {
+      padding: 9px 12px;
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    #hud-pos {
+      font-size: 24px;
+      font-weight: 900;
+      color: var(--gold-bright);
+      line-height: 1;
+      min-width: 44px;
+      font-variant-numeric: tabular-nums;
+    }
+    .timing-col { display: flex; flex-direction: column; gap: 2px; font-size: 12px; font-weight: 800; font-variant-numeric: tabular-nums; min-width: 0; }
+    .timing-sub { font-size: 10.5px; color: var(--muted); font-weight: 700; white-space: nowrap; }
+
+    #hud-leaderboard {
+      padding: 6px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      font-size: 11px;
+      font-variant-numeric: tabular-nums;
+    }
+    .lb-row {
+      display: grid;
+      grid-template-columns: 26px 4px 36px 1fr auto;
+      align-items: center;
+      gap: 6px;
+      padding: 2.5px 5px;
+      color: var(--ink);
+    }
+    .lb-row.is-player {
+      background: linear-gradient(90deg, rgba(56, 189, 248, 0.26), rgba(56, 189, 248, 0.08));
+      border-left: 2px solid var(--cyan);
+      color: #fff;
+      font-weight: 900;
+    }
+    .lb-pos { font-weight: 800; color: var(--gold-bright); }
+    .lb-dot { width: 4px; height: 12px; }
+    .lb-code { font-weight: 800; letter-spacing: 0.4px; }
+    .lb-name { color: var(--muted); font-size: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .lb-gap { color: var(--emerald); font-size: 10px; font-weight: 700; }
+    .lb-sep { text-align: center; font-size: 10px; color: var(--muted); opacity: 0.6; line-height: 1; }
+
+    /* Top-Center Live Delta Bar & 3-Sector Pips */
+    #hud-delta-bar {
+      position: absolute;
+      top: var(--safe);
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 14px;
+      min-width: 248px;
+      font-variant-numeric: tabular-nums;
+      transition: opacity 160ms var(--ease-out);
+    }
+    .delta-readout {
+      font-size: 14px;
+      font-weight: 900;
+      min-width: 62px;
+      letter-spacing: 0.4px;
+      color: var(--ink);
+    }
+    .delta-readout.ahead { color: #34d399; }
+    .delta-readout.behind { color: #f87171; }
+    .delta-track {
+      position: relative;
+      width: 96px;
+      height: 6px;
+      background: rgba(255, 255, 255, 0.12);
+      overflow: hidden;
+    }
+    .delta-zero {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      width: 2px;
+      transform: translateX(-50%);
+      background: rgba(245, 216, 150, 0.75);
+      z-index: 2;
+    }
+    #delta-fill {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      width: 0%;
+      background: #34d399;
+      transition: width 70ms linear, left 70ms linear, background-color 120ms linear;
+    }
+    .sector-pips {
+      display: flex;
+      gap: 4px;
+    }
+    .sec-pip {
+      font-size: 9.5px;
+      font-weight: 900;
+      padding: 2px 5px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(15, 23, 42, 0.65);
+      color: var(--muted);
+      letter-spacing: 0.4px;
+    }
+    .sec-pip.active { border-color: var(--gold-bright); color: var(--gold-bright); }
+    .sec-pip.purple { border-color: #c084fc; background: rgba(168, 85, 247, 0.34); color: #f3e8ff; }
+    .sec-pip.green { border-color: #34d399; background: rgba(16, 185, 129, 0.3); color: #d1fae5; }
+    .sec-pip.amber { border-color: #fbbf24; background: rgba(245, 158, 11, 0.25); color: #fef3c7; }
+
+    /* Top-Center Dynamic Event Banner & 5-Red-Lights */
+    #hud-aero-state {
+      position: absolute;
+      top: calc(var(--safe) + 40px);
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 6px 18px;
+      font-size: 12.5px;
+      font-weight: 900;
+      letter-spacing: 1px;
+      opacity: 0;
+      transition: opacity 160ms var(--ease-out);
+      clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
+    }
+    #hud-aero-state.banner-warn { opacity: 1; background: rgba(153, 27, 27, 0.9); color: #fef2f2; border: 1px solid #f87171; }
+    #hud-aero-state.banner-slip { opacity: 1; background: rgba(8, 76, 107, 0.9); color: #e0f2fe; border: 1px solid var(--cyan); }
+    #hud-aero-state.banner-apex { opacity: 1; background: rgba(113, 63, 18, 0.92); color: var(--gold-bright); border: 1px solid var(--gold-bright); }
+    #hud-aero-state.banner-pit { opacity: 1; background: rgba(15, 25, 42, 0.92); color: var(--gold-bright); border: 1px solid var(--border); }
+
+    /* GT7 / F1 Proximity Blind-Spot Radar Arc */
+    #hud-proximity-radar {
+      position: absolute;
+      left: 50%;
+      bottom: 132px;
+      width: 112px;
+      height: 112px;
+      transform: translateX(-50%);
+      opacity: 0;
+      transition: opacity 160ms var(--ease-out);
+      pointer-events: none;
+      filter: drop-shadow(0 0 8px rgba(8, 13, 24, 0.7));
+    }
+    #hud-proximity-radar.visible { opacity: 0.92; }
+    .rad-seg {
+      fill: none;
+      stroke: rgba(245, 216, 150, 0.14);
+      stroke-width: 7;
+      stroke-linecap: round;
+      transition: stroke 90ms linear, stroke-width 90ms linear;
+    }
+    .rad-seg.warn { stroke: #f59e0b; stroke-width: 8.5; }
+    .rad-seg.danger { stroke: #ef4444; stroke-width: 10; }
+
+    /* WebGL Context Lost Recovery Toast */
+    #webgl-lost-toast {
+      position: fixed;
+      top: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 90;
+      padding: 10px 18px;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #fef3c7;
+      border-color: rgba(251, 191, 36, 0.72);
+      background: rgba(15, 23, 42, 0.95);
+    }
+
+    #start-lights {
+      position: absolute;
+      top: 100px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 12px;
+      padding: 12px 22px;
+    }
+    .start-lamp {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #182234;
+      border: 2px solid rgba(212, 176, 106, 0.32);
+    }
+    .start-lamp.lit { background: #ef4444; border-color: #fecaca; box-shadow: 0 0 18px rgba(239, 68, 68, 0.95); }
+    .start-lamp.go { background: #22c55e; border-color: #bbf7d0; box-shadow: 0 0 18px rgba(34, 197, 94, 0.95); }
+
+    /* Top-Right Pause Pill + Clean Minimap */
+    #hud-top-right {
+      position: absolute;
+      top: var(--safe);
+      right: var(--safe);
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 8px;
+      pointer-events: auto;
+    }
+    #btn-hud-pause {
+      padding: 6px 12px;
+      font-size: 11.5px;
+    }
+    #minimap-wrap {
+      padding: 6px;
+      background: rgba(9, 14, 24, 0.66);
+      border: 1px solid var(--border-subtle);
+      pointer-events: none;
+    }
+    #minimap { display: block; }
+
+    /* Bottom-Right Unified Motorsport Telemetry Cluster (Concept ③ Top) */
+    #hud-pod {
+      position: absolute;
+      right: var(--safe);
+      bottom: var(--safe);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 12px 14px;
+      width: 318px;
+      pointer-events: auto;
+      border-right: 2px solid var(--gold-bright);
+    }
+    #hud-pod.grip-warn { border-color: var(--danger); box-shadow: 0 0 24px rgba(248, 113, 113, 0.32); }
+
+    .pod-upper {
+      display: grid;
+      grid-template-columns: 32px 1fr 78px;
+      align-items: center;
+      gap: 10px;
+    }
+    .pod-pedals { display: flex; gap: 5px; height: 74px; align-items: flex-end; }
+    .pod-pedals.precision .pedal-cap-line { opacity: 1; }
+    .pedal-col { display: flex; flex-direction: column; align-items: center; gap: 3px; height: 100%; }
+    .pedal-track {
+      width: 9px;
+      flex: 1;
+      background: rgba(255, 255, 255, 0.08);
+      position: relative;
+      display: flex;
+      align-items: flex-end;
+      overflow: hidden;
+    }
+    .pedal-cap-line {
+      position: absolute;
+      bottom: 55%;
+      left: 0;
+      right: 0;
+      height: 1px;
+      background: var(--gold-bright);
+      opacity: 0;
+    }
+    .pedal-fill { width: 100%; height: 0%; transition: height 40ms linear; }
+    #hud-brk-fill { background: #ef4444; }
+    #hud-gas-fill { background: #22c55e; }
+    .pedal-lbl { font-size: 8.5px; font-weight: 800; color: var(--muted); }
+
+    /* Circular-Arc RPM + Speed + Gear */
+    .rpm-dial-wrap {
+      position: relative;
+      width: 158px;
+      height: 92px;
+      margin: 0 auto;
+    }
+    .rpm-svg { width: 100%; height: 100%; overflow: visible; }
+    .rpm-readout {
+      position: absolute;
+      inset: 22px 0 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+    }
+    .rpm-top-num { display: flex; align-items: baseline; gap: 8px; }
+    #hud-speed {
+      font-size: 34px;
+      font-weight: 900;
+      color: #fff;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -1px;
+    }
+    #hud-gear {
+      font-size: 26px;
+      font-weight: 900;
+      color: var(--gold-bright);
+      font-variant-numeric: tabular-nums;
+    }
+    .rpm-unit { font-size: 9.5px; font-weight: 800; letter-spacing: 1.6px; color: var(--muted); margin-top: 2px; }
+    .steer-track {
+      width: 100%;
+      height: 3px;
+      background: rgba(255, 255, 255, 0.12);
+      position: relative;
+      margin-top: 6px;
+    }
+    .steer-center { position: absolute; left: 50%; top: -2px; width: 1px; height: 7px; background: rgba(255, 255, 255, 0.35); }
+    #hud-steer-dot { position: absolute; top: -2px; left: 50%; width: 6px; height: 7px; background: var(--cyan); transform: translateX(-50%); }
+
+    /* Compact 4-Wheel Tyre Micro Diagram */
+    .tyre-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+    }
+    .wheel-box {
+      padding: 3px 2px;
+      border: 1.5px solid #22c55e;
+      background: rgba(9, 15, 26, 0.85);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.1;
+    }
+    .wheel-box span { font-size: 10px; font-weight: 800; color: #fff; }
+    .wheel-box small { font-size: 8.5px; color: var(--muted); }
+
+    /* Lower Integrated DRS / Aether Energy Strip */
+    .pod-lower {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding-top: 7px;
+      border-top: 1px solid var(--border-subtle);
+    }
+    .pod-controls-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 5px;
+    }
+    .pill {
+      padding: 3px 8px;
+      border: 1px solid var(--border-subtle);
+      background: rgba(15, 24, 40, 0.8);
+      color: var(--muted);
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      cursor: pointer;
+    }
+    .pill.drs-ready { border-color: var(--gold-bright); color: var(--gold-bright); }
+    .pill.drs-active { background: var(--emerald); color: #052e16; border-color: #a7f3d0; }
+    .pill.cruise-on { background: var(--cyan); color: #062135; border-color: #bae6fd; }
+    #hud-compound { font-size: 10.5px; font-weight: 800; }
+
+    #hud-ers-btn {
+      width: 100%;
+      background: transparent;
+      border: none;
+      padding: 0;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .ers-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.8px;
+      color: var(--cyan);
+      font-variant-numeric: tabular-nums;
+    }
+    .ers-bar { width: 100%; height: 5px; background: rgba(255, 255, 255, 0.1); overflow: hidden; }
+    #hud-ers-fill { height: 100%; width: 92%; background: linear-gradient(90deg, #0ea5e9, #38bdf8, #a5f3fc); transition: width 80ms linear; }
+
+    /* MFD Pit Strategy Overlay */
+    #hud-mfd {
+      position: absolute;
+      left: var(--safe);
+      bottom: var(--safe);
+      width: 244px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: auto;
+    }
+    .mfd-head { display: flex; justify-content: space-between; font-size: 10.5px; font-weight: 800; color: var(--gold-bright); letter-spacing: 1px; }
+    .mfd-comps { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+    .comp-chip {
+      padding: 6px;
+      border: 1px solid var(--border-subtle);
+      background: rgba(14, 22, 36, 0.78);
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .comp-chip.selected { border-color: var(--gold-bright); color: var(--gold-bright); background: rgba(212, 176, 106, 0.2); }
+
+    /* ============================================================
+       SCREEN 6: FULLSCREEN PAUSE OVERLAY
+       ============================================================ */
+    #pause-ui {
+      position: fixed;
+      inset: 0;
+      z-index: 45;
+      display: flex;
+      align-items: center;
+      padding: clamp(24px, 6vw, 72px);
+      background: linear-gradient(90deg, rgba(6, 10, 18, 0.92) 0%, rgba(6, 10, 18, 0.68) 46%, rgba(6, 10, 18, 0.35) 100%);
+    }
+    .pause-col {
+      width: min(360px, 90vw);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .pause-head {
+      padding-bottom: 12px;
+      margin-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+    }
+    .pause-head h1 { font-size: 28px; font-weight: 900; letter-spacing: 4px; color: var(--gold-bright); }
+    .pause-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      border: 1px solid var(--border-subtle);
+      border-left: 3px solid rgba(212, 176, 106, 0.24);
+      background: rgba(13, 21, 35, 0.82);
+      color: var(--ink);
+      font-size: 13.5px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 140ms var(--ease-out);
+    }
+    .pause-item.selected,
+    .pause-item:hover {
+      border-color: var(--gold-bright);
+      background: rgba(212, 176, 106, 0.2);
+      color: var(--gold-bright);
+      transform: translateX(4px);
+    }
+    .pause-item small { font-size: 11px; color: var(--muted); font-weight: 700; }
+
+    /* ============================================================
+       SCREEN 7: POST-RACE FULLSCREEN RESULTS (Concept ③ Bottom)
+       ============================================================ */
+    #results-ui {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: var(--safe);
+      background: linear-gradient(180deg, rgba(7, 11, 20, 0.66) 0%, rgba(7, 11, 20, 0.34) 55%, rgba(7, 11, 20, 0.86) 100%);
+      pointer-events: none;
+    }
+    .results-main {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      padding: 12px clamp(8px, 3vw, 36px);
+    }
+    .results-banner {
+      width: min(340px, 86vw);
+      padding: 28px 24px 36px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 12px;
+      pointer-events: auto;
+      clip-path: polygon(0 0, 100% 0, 100% 90%, 50% 100%, 0 90%);
+      border-top: 2px solid var(--gold-bright);
+    }
+    .results-trophy { width: 56px; height: 56px; }
+    #results-headline {
+      font-size: clamp(30px, 3.6vw, 40px);
+      font-weight: 900;
+      letter-spacing: 3px;
+      color: var(--gold-bright);
+      line-height: 1.05;
+    }
+    .results-stats {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border-subtle);
+      font-variant-numeric: tabular-nums;
+    }
+    .results-stat-box small { display: block; font-size: 10px; color: var(--muted); letter-spacing: 1px; }
+    .results-stat-box strong { font-size: 17px; font-weight: 900; color: #fff; }
+    #results-pb-badge {
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 900;
+      background: rgba(16, 185, 129, 0.2);
+      border: 1px solid var(--emerald);
+      color: #a7f3d0;
+    }
+
+    .results-table-wrap {
+      width: min(410px, 90vw);
+      max-height: 58vh;
+      display: flex;
+      flex-direction: column;
+      padding: 14px 16px;
+      pointer-events: auto;
+    }
+    .results-table-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 1.6px;
+      color: var(--gold);
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+    #results-list {
+      list-style: none;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      margin-top: 8px;
+      font-size: 12.5px;
+      font-variant-numeric: tabular-nums;
+    }
+    #results-list li {
+      display: grid;
+      grid-template-columns: 42px 1fr auto;
+      align-items: center;
+      padding: 6px 8px;
+      background: rgba(14, 22, 36, 0.56);
+    }
+    #results-list li.is-player {
+      background: linear-gradient(90deg, rgba(212, 176, 106, 0.28), rgba(56, 189, 248, 0.16));
+      border-left: 3px solid var(--gold-bright);
+      color: #fff;
+      font-weight: 900;
+    }
+
+    .results-actions {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      pointer-events: auto;
+      padding-bottom: 8px;
+    }
+
+    /* ============================================================
+       SCREEN 8: DRIVER NEURO-TRAINING LAB (Obsidian + Gold Restyled)
+       ============================================================ */
+    #training-ui {
+      position: fixed;
+      inset: 0;
+      z-index: 28;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: var(--safe);
+      background: rgba(6, 11, 20, 0.78);
+    }
+    .train-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      flex-wrap: wrap;
+    }
+    .train-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+    .drill-tab {
+      padding: 8px 14px;
+      border: 1px solid var(--border-subtle);
+      background: rgba(14, 22, 36, 0.78);
+      color: var(--muted);
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .drill-tab.active { border-color: var(--gold-bright); background: rgba(212, 176, 106, 0.22); color: var(--gold-bright); }
+    #training-pb-bar { text-align: center; font-size: 12.5px; font-weight: 700; color: var(--cyan); padding: 8px 12px; }
+    .train-stage { flex: 1; position: relative; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+    .drill-panel { width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; position: relative; }
+    #rx-gantry { display: flex; gap: 16px; padding: 18px 28px; }
+    .rx-lamp { width: 42px; height: 42px; border-radius: 50%; background: #172336; border: 2px solid rgba(212, 176, 106, 0.4); }
+    .rx-lamp.red { background: #ef4444; border-color: #fecaca; box-shadow: 0 0 24px rgba(239, 68, 68, 0.95); }
+    .rx-lamp.go { background: #22c55e; border-color: #bbf7d0; box-shadow: 0 0 24px rgba(34, 197, 94, 0.95); }
+    .rx-lamp.yellow { background: #f59e0b; border-color: #fef08a; box-shadow: 0 0 24px rgba(245, 158, 11, 0.95); }
+    .train-big-metric { font-size: 46px; font-weight: 900; font-variant-numeric: tabular-nums; color: var(--gold-bright); }
+    .train-status { font-size: 14.5px; color: var(--ink); text-align: center; max-width: 560px; line-height: 1.5; }
+    .train-sub { font-size: 12px; color: var(--muted); }
+    .pv-center { display: flex; flex-direction: column; align-items: center; gap: 10px; z-index: 2; }
+    .pv-reticle { width: 34px; height: 34px; border: 2.5px solid var(--gold-bright); transform: rotate(45deg); display: flex; align-items: center; justify-content: center; }
+    .pv-reticle::after { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--cyan); }
+    .pv-pod { position: absolute; width: 66px; height: 66px; border-radius: 50%; background: rgba(15, 28, 48, 0.5); border: 2px solid rgba(212, 176, 106, 0.25); display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 900; color: rgba(158, 176, 199, 0.45); }
+    .pv-up { top: 12px; left: 50%; transform: translateX(-50%); }
+    .pv-down { bottom: 12px; left: 50%; transform: translateX(-50%); }
+    .pv-left { left: 18px; top: 50%; transform: translateY(-50%); }
+    .pv-right { right: 18px; top: 50%; transform: translateY(-50%); }
+    .pv-pod.go-green { background: #22c55e; border-color: #dcfce7; color: #052e16; box-shadow: 0 0 32px rgba(34, 197, 94, 0.95); }
+    .pv-pod.go-gold { background: #facc15; border-color: #fef9c3; color: #1c1917; box-shadow: 0 0 32px rgba(250, 204, 21, 0.95); }
+    .pv-pod.nogo { background: #ef4444; border-color: #fecaca; color: #fff; box-shadow: 0 0 32px rgba(239, 68, 68, 0.95); }
+    .vz-box { display: flex; flex-direction: column; align-items: center; gap: 16px; }
+
+    /* ============================================================
+       UNIFIED GLOBAL SETTINGS OVERLAY (Audio + Controls + Camera)
+       ============================================================ */
+    #settings-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 70;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(5, 9, 17, 0.78);
+      padding: 18px;
+    }
+    .settings-shell {
+      width: min(680px, 95vw);
+      max-height: 88vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .settings-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+    }
+    .settings-head h1 { font-size: 17px; font-weight: 900; letter-spacing: 2px; color: var(--gold-bright); }
+    .settings-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      border-bottom: 1px solid var(--border-subtle);
+      background: rgba(8, 13, 24, 0.6);
+    }
+    .settings-tab {
+      padding: 11px 10px;
+      border: none;
+      border-bottom: 2px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .settings-tab.active {
+      color: var(--gold-bright);
+      border-bottom-color: var(--gold-bright);
+      background: rgba(212, 176, 106, 0.1);
+    }
+    .settings-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .set-group { display: flex; flex-direction: column; gap: 8px; }
+    .set-group h2 { font-size: 12px; font-weight: 800; color: var(--gold); letter-spacing: 0.8px; }
+    .vol-row {
+      display: grid;
+      grid-template-columns: 128px 1fr 48px;
+      align-items: center;
+      gap: 12px;
+      font-size: 12.5px;
+    }
+    .vol-row input[type="range"] { accent-color: var(--gold-bright); cursor: pointer; }
+    .vol-pct { text-align: right; font-variant-numeric: tabular-nums; color: var(--gold-bright); font-weight: 800; }
+
+    .ctrl-device-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 12px;
+      background: rgba(14, 23, 38, 0.8);
+      border: 1px solid var(--border-subtle);
+      font-size: 12.5px;
+    }
+    #ctrl-device-badge { color: var(--cyan); font-weight: 800; }
+    .seg-group { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .seg-group.two-col { grid-template-columns: 1fr 1fr; }
+    .seg-btn {
+      padding: 9px 10px;
+      border: 1px solid var(--border-subtle);
+      background: rgba(14, 22, 36, 0.78);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .seg-btn.active { border-color: var(--gold-bright); background: rgba(212, 176, 106, 0.22); color: var(--gold-bright); }
+    .rebind-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 7px; }
+    .rebind-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 7px 10px;
+      background: rgba(14, 22, 36, 0.7);
+      border: 1px solid var(--border-subtle);
+      font-size: 12px;
+    }
+    .rebind-btn {
+      min-width: 68px;
+      padding: 4px 10px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--gold-bright);
+      font-size: 11.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .rebind-btn.listening { border-color: var(--cyan); background: rgba(56, 189, 248, 0.24); color: #fff; }
+    .settings-foot {
+      display: flex;
+      justify-content: space-between;
+      padding: 12px 20px;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+      #hud-speedlines { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <!-- BOOT LOADING OVERLAY -->
+  <div id="loading-screen" role="status" aria-live="polite">
+    <div class="load-ring" aria-hidden="true"></div>
+    <div class="load-title">AETHER GP</div>
+    <div class="load-bar"><div id="load-bar-fill"></div></div>
+    <div id="load-status">正在啟動碧藍空域引擎...</div>
+  </div>
+
+  <!-- DIAGONAL STINGER TRANSITION -->
+  <div id="scene-transition" aria-hidden="true">
+    <div class="stinger-blade back"></div>
+    <div class="stinger-blade accent"></div>
+    <div class="stinger-content">
+      <svg class="stinger-crest" viewBox="0 0 120 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M60 6L70 28L114 18L80 42L60 58L40 42L6 18L50 28L60 6Z" stroke="#f5d896" stroke-width="2.2" fill="rgba(245,216,150,0.14)"/>
+        <path d="M60 16L66 32L60 46L54 32L60 16Z" fill="#38bdf8"/>
+      </svg>
+      <div id="scene-transition-label">正在切換空域...</div>
+      <div id="scene-transition-tip">提示：喺彎前鬆油貼近內線路肩，出彎即刻觸發以太加速</div>
+    </div>
+  </div>
+
+  <script>
+    window.addEventListener('error', function (ev) {
+      var st = document.getElementById('load-status');
+      if (st && !document.getElementById('loading-screen').classList.contains('done')) {
+        st.textContent = '載入失敗：' + (ev.message || '請重新整理頁面');
+        st.style.color = '#f87171';
+      }
+    });
+  </script>
+
+  <canvas id="game-canvas" aria-label="Aether GP 碧藍空域 3D 畫面"></canvas>
+
+  <!-- ============================================================
+       SCREEN 0: SPLASH SCREEN (PRESS ANY KEY — Unlocks Web Audio)
+       ============================================================ -->
+  <section id="splash-ui" aria-label="啟動畫面">
+    <div class="splash-center">
+      <svg class="splash-crest" viewBox="0 0 160 80" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path class="crest-stroke" d="M80 6L94 34L154 20L108 50L80 72L52 50L6 20L66 34L80 6Z" stroke="#f5d896" stroke-width="2.4" fill="rgba(212,176,106,0.14)"/>
+        <path class="crest-stroke" d="M26 30L64 42M134 30L96 42" stroke="#f5d896" stroke-width="1.6" stroke-linecap="round"/>
+        <path d="M80 18L88 38L80 58L72 38L80 18Z" fill="#38bdf8"/>
+      </svg>
+      <div class="splash-title">AETHER GP</div>
+      <div class="splash-rule"></div>
+      <div class="splash-sub">碧藍空域大獎賽 · SKY-CRAFT SIMCADE</div>
+    </div>
+    <div class="splash-prompt">按任意鍵或點擊啟航 · PRESS ANY KEY</div>
+  </section>
+
+  <!-- ============================================================
+       SCREEN 1: MINIMALIST COMMERCIAL TITLE MENU (Concept ① Top)
+       ============================================================ -->
+  <section id="title-ui" class="hidden" aria-label="遊戲主選單">
+    <div class="title-sidebar">
+      <div class="title-brand">
+        <svg class="title-crest" viewBox="0 0 160 74" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <path d="M80 4L94 30L152 18L108 46L80 68L52 46L8 18L66 30L80 4Z" stroke="#f5d896" stroke-width="2.6" fill="rgba(212,176,106,0.16)"/>
+          <path d="M80 16L87 35L80 54L73 35L80 16Z" fill="#38bdf8"/>
+        </svg>
+        <div class="title-logo">AETHER GP</div>
+        <div class="title-divider"></div>
+        <div class="title-sub">SKY-CRAFT GRAND PRIX · 22-CAR SIMCADE</div>
+      </div>
+
+      <nav class="title-nav" aria-label="主選單項目">
+        <button id="btn-title-continue" type="button" class="title-item selected" data-title-idx="0">
+          <span class="title-item-main">
+            <span class="title-item-zh">繼續航行</span>
+            <span class="title-item-en">CONTINUE VOYAGE</span>
+          </span>
+          <span class="title-item-arrow">›</span>
+        </button>
+        <button id="btn-title-quickrace" type="button" class="title-item" data-title-idx="1">
+          <span class="title-item-main">
+            <span class="title-item-zh">快速賽事</span>
+            <span class="title-item-en">QUICK GRAND PRIX</span>
+          </span>
+          <span class="title-item-arrow">›</span>
+        </button>
+        <button id="btn-title-settings" type="button" class="title-item" data-title-idx="2">
+          <span class="title-item-main">
+            <span class="title-item-zh">系統設定</span>
+            <span class="title-item-en">SYSTEM SETTINGS</span>
+          </span>
+          <span class="title-item-arrow">›</span>
+        </button>
+      </nav>
+
+      <div class="title-foot">
+        <div class="title-status-row">
+          <span id="title-car-line">機體：<strong>蒼空號 · 配置 2</strong></span>
+          <span id="title-grid-line" class="tabular">排位：<strong>P20</strong></span>
+        </div>
+        <div class="title-hints">
+          <span><kbd class="kbd-cap">W/S</kbd> 選擇</span>
+          <span><kbd class="kbd-cap">ENTER</kbd> 確認</span>
+          <span><kbd class="kbd-cap">ESC</kbd> 返回</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       SCREEN 2: AIRSHIP DECK HUB (Concept ① Bottom)
+       ============================================================ -->
+  <section id="airship-ui" class="hidden" aria-label="浮空艇甲板大廳">
+    <div class="airship-top-left">
+      <button id="btn-airship-home" type="button" class="ag-btn"><kbd class="kbd-cap">ESC</kbd> 標題</button>
+      <div id="airship-speed" class="airship-speed-chip glass-panel tabular">0 KTS</div>
+    </div>
+
+    <div id="airship-compass" aria-label="空域羅盤與目標浮空島"></div>
+
+    <div class="airship-top-right">
+      <button id="btn-airship-scope" type="button" class="ag-btn glass-panel" title="舉起黃銅望遠鏡偵察與賞景">🔭 望遠鏡 <kbd class="kbd-cap">Z</kbd></button>
+      <button id="btn-bridge-toggle" type="button" class="ag-btn glass-panel">艦橋選單 <kbd class="kbd-cap">TAB</kbd></button>
+    </div>
+
+    <!-- Collapsible Right Bridge Drawer -->
+    <aside id="bridge-drawer" class="glass-panel closed" aria-label="浮空艇艦橋功能選單">
+      <div class="bridge-head">
+        <span>BRIDGE MENU</span>
+        <kbd class="kbd-cap">TAB</kbd>
+      </div>
+      <button id="btn-bridge-hangar" type="button" class="bridge-tile">
+        <span class="bridge-tile-icon">🔧</span>
+        <span class="bridge-tile-txt"><strong>機庫調校</strong><small>HANGAR · PRESETS</small></span>
+      </button>
+      <button id="btn-bridge-training" type="button" class="bridge-tile">
+        <span class="bridge-tile-icon">⚡</span>
+        <span class="bridge-tile-txt"><strong>神經特訓室</strong><small>TRAINING LAB</small></span>
+      </button>
+      <button id="btn-bridge-starmap" type="button" class="bridge-tile">
+        <span class="bridge-tile-icon">✦</span>
+        <span class="bridge-tile-txt"><strong>空域星圖</strong><small>STAR MAP / WARP</small></span>
+      </button>
+      <button id="btn-bridge-scope" type="button" class="bridge-tile">
+        <span class="bridge-tile-icon">🔭</span>
+        <span class="bridge-tile-txt"><strong>遠距望遠鏡</strong><small>SPYGLASS · [Z]</small></span>
+      </button>
+      <button id="btn-bridge-photo" type="button" class="bridge-tile">
+        <span class="bridge-tile-icon">📷</span>
+        <span class="bridge-tile-txt"><strong>觀景攝影</strong><small>PHOTO MODE</small></span>
+      </button>
+      <button id="btn-bridge-settings" type="button" class="bridge-tile">
+        <span class="bridge-tile-icon">⚙</span>
+        <span class="bridge-tile-txt"><strong>系統設定</strong><small>SETTINGS</small></span>
+      </button>
+      <button id="btn-airship-autopilot" type="button" class="ag-btn" style="margin-top:4px;font-size:12px;">🧭 自動巡航：關</button>
+    </aside>
+
+    <!-- Bottom-Left Angled Radar Scout & Mooring Card -->
+    <aside id="airship-scout-card" class="glass-panel hidden" aria-label="浮空島遠距雷達與泊岸簡報">
+      <div class="scout-top">
+        <div class="radar-dial" aria-hidden="true"><div class="radar-sweep"></div></div>
+        <div>
+          <div class="scout-eyebrow" id="scout-eyebrow">遠距氣象雷達掃描中</div>
+          <div class="scout-title" id="scout-title">拉斯維加斯賭城浮空島</div>
+        </div>
+      </div>
+      <div class="scout-meta" id="scout-meta">地標：巨型全息球體 · 實時天氣：晴朗乾地</div>
+      <div class="scout-rec" id="scout-rec">建議使用【配置 1 · 極速】</div>
+      <button id="btn-airship-dock" type="button" class="ag-btn primary chamfer">⚓ 登陸賽事簡報 [E]</button>
+    </aside>
+
+    <div class="airship-hint">
+      <span><kbd class="kbd-cap">W/S</kbd> 推進</span>
+      <span><kbd class="kbd-cap">A/D</kbd> 轉向</span>
+      <span><kbd class="kbd-cap">Z</kbd> 望遠鏡</span>
+      <span><kbd class="kbd-cap">TAB</kbd> 艦橋選單</span>
+      <span><kbd class="kbd-cap">M</kbd> 星圖</span>
+    </div>
+  </section>
+
+  <!-- Brass Optical x Modern Sky-Telemetry Telescope Viewfinder -->
+  <section id="telescope-ui" class="hidden" aria-label="浮空艇望遠鏡觀景器">
+    <div class="scope-vignette" aria-hidden="true"></div>
+    <svg class="scope-ring-svg" viewBox="0 0 600 600" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <circle cx="300" cy="300" r="286" stroke="rgba(212,176,106,0.42)" stroke-width="1.2"/>
+      <circle cx="300" cy="300" r="274" stroke="rgba(245,216,150,0.65)" stroke-width="1.8"/>
+      <circle cx="300" cy="300" r="280" stroke="rgba(245,216,150,0.48)" stroke-width="7" stroke-dasharray="1.4 10.6"/>
+      <circle cx="300" cy="300" r="264" stroke="rgba(212,176,106,0.22)" stroke-width="1"/>
+      <line x1="20" y1="300" x2="54" y2="300" stroke="rgba(245,216,150,0.6)" stroke-width="1.5"/>
+      <line x1="546" y1="300" x2="580" y2="300" stroke="rgba(245,216,150,0.6)" stroke-width="1.5"/>
+      <line x1="300" y1="20" x2="300" y2="48" stroke="rgba(245,216,150,0.6)" stroke-width="1.5"/>
+      <line x1="300" y1="552" x2="300" y2="580" stroke="rgba(245,216,150,0.6)" stroke-width="1.5"/>
+    </svg>
+
+    <div class="scope-meta-tl">
+      <span>AETHER SPYGLASS</span>
+      <small id="scope-meta-sub">MAG: 3.5× OPTICAL</small>
+    </div>
+
+    <div class="scope-bearing-bar">
+      <div id="scope-bearing-strip" class="scope-bearing-strip">
+        <span>330</span><span>345</span><span class="b-center">N</span><span>015</span><span>030</span>
+      </div>
+      <div class="scope-caret"></div>
+    </div>
+
+    <div class="scope-zoom-rail">
+      <div class="scope-zoom-readout">
+        <small>ZOOM</small>
+        <span id="scope-zoom-val">3.5×</span>
+      </div>
+      <div class="scope-zoom-col">
+        <button id="btn-scope-zoom-in" type="button" class="scope-zoom-btn" title="放大倍率 [+]">+</button>
+        <div class="scope-zoom-track">
+          <div id="scope-zoom-fill"></div>
+          <div id="scope-zoom-thumb"></div>
+        </div>
+        <button id="btn-scope-zoom-out" type="button" class="scope-zoom-btn" title="縮小倍率 [-]">−</button>
+      </div>
+    </div>
+
+    <div id="scope-reticle" aria-hidden="true">
+      <div class="ret-outer"></div>
+      <div class="ret-inner"></div>
+      <div class="ret-dot"></div>
+    </div>
+
+    <aside id="scope-lock-card" class="glass-panel hidden" aria-label="望遠鏡目標浮空島偵察卡">
+      <div class="scope-lock-head">
+        <span id="scope-lock-name">拉斯維加斯賭城浮空島</span>
+        <span id="scope-lock-dist">228m</span>
+      </div>
+      <div id="scope-lock-meta">地標：魔導巨球 · ☀️ 黃金晴空</div>
+      <div id="scope-lock-rec">建議使用【配置 1 · 極速】</div>
+      <button id="btn-scope-lock-action" type="button" class="ag-btn primary chamfer" style="padding:8px 14px;font-size:12px;">🧭 鎖定自動巡航 [ENTER]</button>
+    </aside>
+
+    <div class="scope-bottom-bar glass-panel">
+      <button id="btn-scope-snap" type="button" class="ag-btn primary chamfer" style="padding:7px 14px;font-size:12px;">📸 拍明信片 [P]</button>
+      <button id="btn-scope-frame" type="button" class="ag-btn" style="padding:7px 11px;font-size:11.5px;">光學框：開</button>
+      <span class="scope-sep"></span>
+      <span style="font-size:11px;color:var(--muted);">拖曳／方向鍵瞄準 · 滾輪變焦</span>
+      <button id="btn-scope-exit" type="button" class="ag-btn" style="padding:7px 11px;font-size:11.5px;"><kbd class="kbd-cap">Z</kbd> 收鏡</button>
+    </div>
+  </section>
+  <div id="scope-flash" aria-hidden="true"></div>
+
+  <!-- Star Map Modal -->
+  <div id="starmap-modal" class="hidden" role="dialog" aria-modal="true" aria-label="空域星圖與快速航行">
+    <div class="starmap-box glass-panel">
+      <div class="starmap-head">
+        <div>
+          <div class="eyebrow">AETHER ARCHIPELAGO CHART</div>
+          <h2 style="font-size:20px;color:var(--gold-bright);margin-top:2px;">空域星圖 · 浮空賽事島嶼</h2>
+        </div>
+        <button id="btn-starmap-close" type="button" class="ag-btn"><kbd class="kbd-cap">ESC</kbd> 關閉</button>
+      </div>
+      <div id="starmap-grid" class="starmap-grid"></div>
+    </div>
+  </div>
+
+  <!-- Photo Mode Shutter Bar -->
+  <div id="photo-mode-bar" class="glass-panel hidden" aria-label="觀景攝影工具列">
+    <button id="btn-photo-snap" type="button" class="ag-btn primary chamfer">📸 拍下明信片 (PNG)</button>
+    <button id="btn-photo-exit" type="button" class="ag-btn"><kbd class="kbd-cap">ESC</kbd> 結束攝影</button>
+  </div>
+
+  <!-- Autopilot Arrival Notification Toast -->
+  <div id="airship-arrival-toast" class="glass-panel hidden" role="status" aria-live="polite">
+    <span id="arrival-toast-text" style="font-size:12.5px;font-weight:800;color:var(--gold-bright);">⚓ 浮空艇已抵達目標島嶼泊艇碼頭！</span>
+    <button id="btn-arrival-go-deck" type="button" class="ag-btn primary" style="padding:6px 12px;font-size:12px;">前往甲板 ▶</button>
+  </div>
+
+  <!-- ============================================================
+       SCREEN 3: FLAGSHIP HANGAR & SAVED SETUP PRESETS
+       ============================================================ -->
+  <main id="paddock-ui" class="hidden" aria-label="飛艇機庫與配置儲存">
+    <div class="hangar-topbar">
+      <div class="hangar-top-left">
+        <button id="btn-paddock-airship" type="button" class="ag-btn glass-panel"><kbd class="kbd-cap">ESC</kbd> 返回浮空艇</button>
+      </div>
+
+      <div class="preset-bar">
+        <div class="car-slot-tabs" role="tablist" aria-label="已儲存配置方案">
+          <button type="button" class="car-slot-btn" data-car-slot="0" role="tab"><span>配置 1</span><small>極速</small></button>
+          <button type="button" class="car-slot-btn active" data-car-slot="1" role="tab"><span>配置 2</span><small>均衡</small></button>
+          <button type="button" class="car-slot-btn" data-car-slot="2" role="tab"><span>配置 3</span><small>彎道</small></button>
+        </div>
+        <button id="btn-preset-save" type="button" class="ag-btn glass-panel" title="儲存目前零件到此配置槽">💾 儲存</button>
+        <button id="btn-preset-revert" type="button" class="ag-btn glass-panel hidden" title="還原此配置原本設定">↺</button>
+      </div>
+
+      <div class="hangar-top-right"></div>
+    </div>
+
+    <!-- Bottom-Left Camera Angle Presets -->
+    <div class="hangar-cam-bar glass-panel" aria-label="機庫攝影角度預設">
+      <button type="button" class="cam-preset-btn active" data-hangar-cam="hero">3/4 側面</button>
+      <button type="button" class="cam-preset-btn" data-hangar-cam="front">車頭</button>
+      <button type="button" class="cam-preset-btn" data-hangar-cam="rear">尾翼</button>
+      <button type="button" class="cam-preset-btn" data-hangar-cam="orbit">環繞</button>
+    </div>
+
+    <!-- Right Ultra-Clean Minimal Tuning Drawer -->
+    <aside id="paddock-panel" class="glass-panel" aria-label="賽車零件調校">
+      <div class="panel-head-min">
+        <h2>蒼空號</h2>
+        <span id="hangar-active-car-sub">配置 2 · 均衡</span>
+      </div>
+
+      <div class="part-tabs" role="tablist">
+        <button type="button" class="part-tab active" data-slot="aeroWing" role="tab" aria-selected="true">尾翼</button>
+        <button type="button" class="part-tab" data-slot="etherCore" role="tab" aria-selected="false">核心</button>
+        <button type="button" class="part-tab" data-slot="suspension" role="tab" aria-selected="false">懸掛</button>
+        <button type="button" class="part-tab" data-slot="compound" role="tab" aria-selected="false">輪胎</button>
+      </div>
+
+      <div id="part-list"></div>
+
+      <div class="impact-section">
+        <div class="impact-title">
+          <span>性能</span>
+          <span id="impact-preview-label">目前</span>
+        </div>
+        <div class="metric-row">
+          <div class="metric-head"><span>極速</span><span class="metric-val" id="m-speed">295 km/h</span></div>
+          <div class="metric-track"><div id="b-speed" class="metric-fill fill-speed" style="width:65%"></div></div>
+        </div>
+        <div class="metric-row">
+          <div class="metric-head"><span>抓地</span><span class="metric-val" id="m-grip">76%</span></div>
+          <div class="metric-track"><div id="b-grip" class="metric-fill fill-grip" style="width:76%"></div></div>
+        </div>
+        <div class="metric-row">
+          <div class="metric-head"><span>加速</span><span class="metric-val" id="m-accel">72%</span></div>
+          <div class="metric-track"><div id="b-accel" class="metric-fill fill-accel" style="width:72%"></div></div>
+        </div>
+        <div class="metric-row">
+          <div class="metric-head"><span>胎溫</span><span class="metric-val" id="m-heat">適中</span></div>
+          <div class="metric-track"><div id="b-heat" class="metric-fill fill-heat" style="width:55%"></div></div>
+        </div>
+      </div>
+
+      <button id="btn-paddock-briefing" type="button" class="ag-btn primary chamfer" style="width:100%;">前往賽事簡報 ▶</button>
+    </aside>
+  </main>
+
+  <!-- ============================================================
+       SCREEN 4: PRE-RACE BRIEFING (Concept ② Bottom)
+       ============================================================ -->
+  <section id="briefing-ui" class="hidden" aria-label="賽前簡報與發車確認">
+    <div class="briefing-left">
+      <div style="display:flex;align-items:center;gap:8px;">
+        <button id="btn-briefing-back" type="button" class="ag-btn glass-panel"><kbd class="kbd-cap">ESC</kbd> 返回</button>
+        <span class="eyebrow" style="margin-left:4px;">PRE-RACE BRIEFING</span>
+      </div>
+
+      <div class="briefing-card glass-panel">
+        <div class="briefing-circuit-row">
+          <div>
+            <div id="briefing-circuit-name" class="briefing-circuit-name">拉斯維加斯大道 F1 賽道</div>
+            <div id="briefing-circuit-tag" class="briefing-circuit-sub">高速街區 · 巨型全息球體</div>
+          </div>
+          <div style="display:flex;gap:4px;">
+            <button id="btn-briefing-prev" type="button" class="ag-btn" style="padding:6px 10px;" title="上一條賽道">◀</button>
+            <button id="btn-briefing-next" type="button" class="ag-btn" style="padding:6px 10px;" title="下一條賽道">▶</button>
+          </div>
+        </div>
+
+        <div class="briefing-map-wrap">
+          <canvas id="briefing-map" width="146" height="92" aria-label="賽道輪廓預覽"></canvas>
+          <div class="briefing-records">
+            <div><span>官方基準</span><strong id="briefing-ref-lap">--.--s</strong></div>
+            <div><span>個人 PB</span><strong id="briefing-pb-lap">尚無紀錄</strong></div>
+            <div><span id="briefing-laps-label">正賽圈數</span><strong id="briefing-laps-val">5 LAPS</strong></div>
+          </div>
+        </div>
+
+        <div>
+          <div class="eyebrow" style="margin-bottom:6px;">WEATHER · 氣象條件</div>
+          <div class="brief-seg-row" id="briefing-weather-seg">
+            <button type="button" class="brief-chip active" data-brief-weather="DRY">☀️ 黃金晴空</button>
+            <button type="button" class="brief-chip" data-brief-weather="DYNAMIC">🌦️ 晴轉陣雨</button>
+            <button type="button" class="brief-chip" data-brief-weather="RAIN">🌧️ 暴雨濕地</button>
+          </div>
+        </div>
+
+        <div id="briefing-wet-banner" class="hidden" role="status" aria-live="polite">
+          <span id="briefing-wet-text">🌧️ 濕地自動換上 <strong>半雨胎 (INTER)</strong>（唔改動你嘅機庫配置）</span>
+          <button id="btn-briefing-keep-dry" type="button" class="ag-btn">維持乾胎</button>
+        </div>
+
+        <div class="briefing-grid-strip">
+          <div>
+            <div class="eyebrow">SELECTED CRAFT</div>
+            <div id="briefing-car-name" style="font-size:15px;font-weight:900;margin-top:2px;">蒼空號 · 配置 2 (均衡)</div>
+            <div style="display:flex;gap:8px;margin-top:5px;">
+              <button id="btn-briefing-hangar" type="button" class="ag-btn" style="padding:4px 9px;font-size:11px;">🔧 機庫調校</button>
+              <button id="btn-briefing-training" type="button" class="ag-btn" style="padding:4px 9px;font-size:11px;">⚡ 特訓升格</button>
+            </div>
+          </div>
+          <div style="text-align:right;">
+            <div id="briefing-grid-eyebrow" class="eyebrow">QUALIFYING GRID</div>
+            <div id="briefing-grid-badge" class="grid-badge">P20</div>
+          </div>
+        </div>
+
+        <div>
+          <div class="eyebrow" style="margin-bottom:6px;">SESSION MODE · 賽事模式</div>
+          <div class="brief-seg-row two" id="briefing-mode-seg">
+            <button type="button" class="brief-chip active" data-brief-mode="RACE">🏁 22 車大獎賽</button>
+            <button type="button" class="brief-chip" data-brief-mode="PRACTICE">🎯 自由練習</button>
+          </div>
+          <button id="btn-briefing-ghost" type="button" class="ag-btn" style="width:100%;margin-top:6px;padding:7px 10px;font-size:11.5px;">👻 影子車來源：官方基準</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="briefing-bottom-right">
+      <div style="font-size:11.5px;color:rgba(243,246,251,0.82);background:rgba(8,13,24,0.68);padding:5px 12px;border:1px solid var(--border-subtle);">
+        按 <kbd class="kbd-cap">ENTER</kbd> 立即發車就位 · 支援鍵盤 / PC 手掣
+      </div>
+      <button id="btn-briefing-launch" type="button" class="ag-btn primary chamfer">發車就位 · LAUNCH TO GRID ❯❯</button>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       SCREEN 5: BROADCAST TELEMETRY RACING HUD (Concept ③ Top)
+       ============================================================ -->
+  <section id="racing-ui" class="hidden" aria-label="賽中轉播遙測介面">
+    <!-- High-Speed Radial Speed-Lines Overlay -->
+    <div id="hud-speedlines" aria-hidden="true"></div>
+
+    <!-- Top-Left Live Timing Tower -->
+    <div id="hud-tower" class="glass-panel">
+      <div id="hud-timing">
+        <div id="hud-pos">P20</div>
+        <div class="timing-col">
+          <div><span id="hud-lap">LAP 1/5</span> · <span id="hud-gap">GAP --</span></div>
+          <div class="timing-sub"><span id="hud-laptime">0.00s</span> · <span id="hud-bestlap">PB --.--</span> · <span id="hud-weather">☀️ 33°C</span></div>
+        </div>
+      </div>
+      <div id="hud-leaderboard" aria-label="22 車即時排名塔"></div>
+    </div>
+
+    <!-- Top-Center Live Delta Bar & 3-Sector Splits -->
+    <div id="hud-delta-bar" class="glass-panel hidden" aria-label="即時圈速差與分段時間">
+      <span id="delta-val" class="delta-readout">+0.00s</span>
+      <div class="delta-track">
+        <span class="delta-zero"></span>
+        <div id="delta-fill"></div>
+      </div>
+      <div class="sector-pips">
+        <span id="sec-1" class="sec-pip active">S1</span>
+        <span id="sec-2" class="sec-pip">S2</span>
+        <span id="sec-3" class="sec-pip">S3</span>
+      </div>
+    </div>
+
+    <!-- Top-Center Dynamic Telemetry Alert -->
+    <div id="hud-aero-state" aria-live="polite"></div>
+
+    <!-- GT7/F1 Proximity Blind-Spot Radar Arc -->
+    <svg id="hud-proximity-radar" viewBox="0 0 120 120" aria-hidden="true">
+      <path id="rad-fl" class="rad-seg" d="M 32 24 A 46 46 0 0 1 56 14" />
+      <path id="rad-fr" class="rad-seg" d="M 64 14 A 46 46 0 0 1 88 24" />
+      <path id="rad-l"  class="rad-seg" d="M 16 42 A 46 46 0 0 0 16 78" />
+      <path id="rad-r"  class="rad-seg" d="M 104 42 A 46 46 0 0 1 104 78" />
+      <path id="rad-rl" class="rad-seg" d="M 56 106 A 46 46 0 0 1 32 96" />
+      <path id="rad-rr" class="rad-seg" d="M 88 96 A 46 46 0 0 1 64 106" />
+      <polygon points="60,44 67,56 65,76 55,76 53,56" fill="rgba(245,216,150,0.72)" stroke="#080d18" stroke-width="1.5" />
+    </svg>
+
+    <!-- F1 5-Red-Lights Gantry -->
+    <div id="start-lights" class="glass-panel hidden" aria-live="polite">
+      <span class="start-lamp" data-lamp="1"></span>
+      <span class="start-lamp" data-lamp="2"></span>
+      <span class="start-lamp" data-lamp="3"></span>
+      <span class="start-lamp" data-lamp="4"></span>
+      <span class="start-lamp" data-lamp="5"></span>
+    </div>
+
+    <!-- Top-Right Pause Pill + Clean Minimap -->
+    <div id="hud-top-right">
+      <button id="btn-hud-pause" type="button" class="ag-btn glass-panel"><kbd class="kbd-cap">ESC</kbd> 暫停</button>
+      <div id="minimap-wrap">
+        <canvas id="minimap" width="144" height="104" aria-label="賽道小地圖"></canvas>
+      </div>
+    </div>
+
+    <!-- Bottom-Right Unified Motorsport Telemetry Cluster -->
+    <div id="hud-pod" class="glass-panel">
+      <div class="pod-upper">
+        <div id="hud-pedals" class="pod-pedals" title="煞車 / 油門踏板（按住 Shift 限制 55% 精細踏板）">
+          <div class="pedal-col">
+            <div class="pedal-track"><div class="pedal-cap-line"></div><div id="hud-brk-fill" class="pedal-fill"></div></div>
+            <span class="pedal-lbl">BRK</span>
+          </div>
+          <div class="pedal-col">
+            <div class="pedal-track"><div class="pedal-cap-line"></div><div id="hud-gas-fill" class="pedal-fill"></div></div>
+            <span class="pedal-lbl">GAS</span>
+          </div>
+        </div>
+
+        <div class="rpm-dial-wrap">
+          <svg class="rpm-svg" viewBox="0 0 180 100" aria-hidden="true">
+            <defs>
+              <linearGradient id="rpmGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#38bdf8"/>
+                <stop offset="68%" stop-color="#f5d896"/>
+                <stop offset="100%" stop-color="#ef4444"/>
+              </linearGradient>
+            </defs>
+            <path d="M 18 86 A 74 74 0 0 1 162 86" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="7" stroke-linecap="round"/>
+            <path id="hud-rpm-arc" d="M 18 86 A 74 74 0 0 1 162 86" fill="none" stroke="url(#rpmGrad)" stroke-width="7" stroke-linecap="round" stroke-dasharray="232" stroke-dashoffset="210"/>
+          </svg>
+          <div class="rpm-readout">
+            <div class="rpm-top-num">
+              <span id="hud-speed">0</span>
+              <span id="hud-gear">1</span>
+            </div>
+            <span class="rpm-unit">KM/H · GEAR</span>
+            <div class="steer-track" title="軚盤轉角"><div class="steer-center"></div><div id="hud-steer-dot"></div></div>
+          </div>
+        </div>
+
+        <div class="tyre-grid" title="四輪胎溫與磨損">
+          <div id="w-fl" class="wheel-box"><span>76°</span><small>100%</small></div>
+          <div id="w-fr" class="wheel-box"><span>76°</span><small>100%</small></div>
+          <div id="w-rl" class="wheel-box"><span>76°</span><small>100%</small></div>
+          <div id="w-rr" class="wheel-box"><span>76°</span><small>100%</small></div>
+        </div>
+      </div>
+
+      <div class="pod-lower">
+        <div class="pod-controls-row">
+          <button id="hud-drs" type="button" class="pill drs-off">DRS</button>
+          <button id="hud-cruise" type="button" class="pill cruise-off">HOLD [H]</button>
+          <span id="hud-compound">中性胎</span>
+          <button id="hud-mfd-btn" type="button" class="pill">進站 [B]</button>
+        </div>
+        <button id="hud-ers-btn" type="button" title="按 [E] 切換以太推進輸出">
+          <div class="ers-head">
+            <span id="hud-ers-mode">AETHER ERS · MEDIUM</span>
+            <span id="hud-ers-pct">92%</span>
+          </div>
+          <div class="ers-bar"><div id="hud-ers-fill"></div></div>
+        </button>
+      </div>
+    </div>
+
+    <!-- Auto-Hiding Pit Strategy MFD -->
+    <div id="hud-mfd" class="glass-panel hidden" aria-label="進站策略 MFD">
+      <div class="mfd-head">
+        <span>PIT STRATEGY · MFD</span>
+        <span id="mfd-box-status">STAY OUT</span>
+      </div>
+      <button id="btn-box" type="button" class="ag-btn">📞 預約今圈進站 [B]</button>
+      <div class="mfd-comps">
+        <button id="btn-pit-soft" type="button" class="comp-chip">1 軟胎（紅）</button>
+        <button id="btn-pit-medium" type="button" class="comp-chip selected">2 中性（黃）</button>
+        <button id="btn-pit-hard" type="button" class="comp-chip">3 硬胎（白）</button>
+        <button id="btn-pit-inter" type="button" class="comp-chip">4 半雨（綠）</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       SCREEN 6: FULLSCREEN PAUSE OVERLAY (Esc during Race)
+       ============================================================ -->
+  <section id="pause-ui" class="hidden" role="dialog" aria-modal="true" aria-label="比賽暫停選單">
+    <div class="pause-col">
+      <div class="pause-head">
+        <div class="eyebrow">RACE PAUSED</div>
+        <h1>比賽暫停</h1>
+      </div>
+      <button id="btn-pause-resume" type="button" class="pause-item selected" data-pause-idx="0"><span>繼續比賽</span><small>ESC</small></button>
+      <button id="btn-pause-restart" type="button" class="pause-item" data-pause-idx="1"><span>重新起跑</span><small>R</small></button>
+      <button id="btn-pause-cam" type="button" class="pause-item" data-pause-idx="2"><span>切換攝影視角</span><small id="pause-cam-val">尾隨 Chase [C]</small></button>
+      <button id="btn-pause-line" type="button" class="pause-item" data-pause-idx="3"><span>理想走線導引</span><small id="pause-line-val">開啟</small></button>
+      <button id="btn-pause-ghost" type="button" class="pause-item" data-pause-idx="4"><span>影子車與來源</span><small id="pause-ghost-val">開 · 官方基準</small></button>
+      <button id="btn-pause-settings" type="button" class="pause-item" data-pause-idx="5"><span>系統與操控設定</span><small>音量 / 按鍵</small></button>
+      <button id="btn-pause-hangar" type="button" class="pause-item" data-pause-idx="6"><span>返回機庫整備</span><small>HANGAR</small></button>
+      <button id="btn-pause-airship" type="button" class="pause-item" data-pause-idx="7"><span>返回浮空艇甲板</span><small>AIRSHIP HUB</small></button>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       SCREEN 7: POST-RACE FULLSCREEN RESULTS (Concept ③ Bottom)
+       ============================================================ -->
+  <section id="results-ui" class="hidden" aria-label="完賽成績結算">
+    <div class="results-main">
+      <div class="results-banner glass-panel">
+        <svg class="results-trophy" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <path d="M18 12H46V26C46 34 40 40 32 40C24 40 18 34 18 26V12Z" stroke="#f5d896" stroke-width="2.5" fill="rgba(245,216,150,0.18)"/>
+          <path d="M18 16H10C10 24 13 28 18 29M46 16H54C54 24 51 28 46 29" stroke="#d4b06a" stroke-width="2.2"/>
+          <path d="M32 40V50M22 54H42L39 50H25L22 54Z" stroke="#f5d896" stroke-width="2.4" fill="rgba(212,176,106,0.3)"/>
+        </svg>
+        <div class="eyebrow" id="results-circuit-eyebrow">GRAND PRIX CLASSIFICATION</div>
+        <div id="results-headline">P1 VICTORY</div>
+        <div class="results-stats">
+          <div class="results-stat-box"><small>總時間 TOTAL</small><strong id="results-total-time">--.--s</strong></div>
+          <div class="results-stat-box"><small>最快圈速 BEST</small><strong id="results-best-lap">--.--s</strong></div>
+        </div>
+        <div id="results-pb-badge" class="hidden">NEW PERSONAL BEST</div>
+      </div>
+
+      <div class="results-table-wrap glass-panel">
+        <div class="results-table-head">
+          <span>22-DRIVER CLASSIFICATION</span>
+          <span id="results-mode-tag">GRAND PRIX</span>
+        </div>
+        <ul id="results-list"></ul>
+      </div>
+    </div>
+
+    <div class="results-actions">
+      <button id="btn-res-again" type="button" class="ag-btn primary chamfer">再戰一場 [ENTER]</button>
+      <button id="btn-res-hangar" type="button" class="ag-btn glass-panel">🔧 機庫整備</button>
+      <button id="btn-res-airship" type="button" class="ag-btn glass-panel">🚢 返回浮空艇 [ESC]</button>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       SCREEN 8: DRIVER NEURO-TRAINING LAB (車手神經特訓室)
+       ============================================================ -->
+  <section id="training-ui" class="hidden" aria-label="車手神經特訓室">
+    <div class="train-topbar glass-panel">
+      <div class="train-tabs" role="tablist">
+        <button type="button" class="drill-tab active" data-drill="reaction" role="tab" aria-selected="true">🚦 紅燈起跑 × 抑制</button>
+        <button type="button" class="drill-tab" data-drill="peripheral" role="tab" aria-selected="false">👁️ 餘光光牆 Batak</button>
+        <button type="button" class="drill-tab" data-drill="visualization" role="tab" aria-selected="false">⏱️ 盲計節奏</button>
+      </div>
+      <button id="btn-training-back" type="button" class="ag-btn">← 返回浮空艇甲板 [Esc]</button>
+    </div>
+
+    <div id="training-pb-bar" class="glass-panel">📊 個人紀錄：尚未完成特訓</div>
+
+    <div class="train-stage glass-panel">
+      <div id="drill-reaction" class="drill-panel">
+        <div id="rx-round" class="train-sub">準備就緒 · 共 5 回合</div>
+        <div id="rx-gantry" class="glass-panel">
+          <span class="rx-lamp"></span><span class="rx-lamp"></span><span class="rx-lamp"></span><span class="rx-lamp"></span><span class="rx-lamp"></span>
+        </div>
+        <div id="rx-metric" class="train-big-metric">-- ms</div>
+        <div id="rx-status" class="train-status">五盞紅燈全滅轉綠時，即刻按 Space 或 ↑ 彈射！若閃黃燈中止必須忍住唔按。</div>
+        <button id="btn-rx-start" type="button" class="ag-btn primary chamfer">開始 5 回合起跑特訓（Space）</button>
+      </div>
+
+      <div id="drill-peripheral" class="drill-panel hidden">
+        <div id="pv-pod-up" class="pv-pod pv-up">↑</div>
+        <div id="pv-pod-down" class="pv-pod pv-down">↓</div>
+        <div id="pv-pod-left" class="pv-pod pv-left">←</div>
+        <div id="pv-pod-right" class="pv-pod pv-right">→</div>
+        <div class="pv-center">
+          <div class="pv-reticle" title="雙眼鎖定中心準星"></div>
+          <div id="pv-timer" class="train-big-metric" style="font-size:34px;">30.0s</div>
+          <div id="pv-stats" class="train-status">雙眼死鎖正中準星！綠/金光點按對應方向鍵（A/D/↑/↓），紅點忍住唔按。</div>
+          <button id="btn-pv-start" type="button" class="ag-btn primary chamfer">開始 30 秒餘光特訓（Space）</button>
+        </div>
+      </div>
+
+      <div id="drill-visualization" class="drill-panel hidden">
+        <div id="vz-stopwatch-box" class="vz-box">
+          <div id="vz-target" class="train-sub">目標：3.00s → 12.00s</div>
+          <div id="vz-clock" class="train-big-metric">0.00s</div>
+          <div id="vz-status" class="train-status">頭 1.2 秒顯示計時，之後畫面變暗靠心算喺目標秒數按 Space！</div>
+          <button id="btn-vz-start" type="button" class="ag-btn primary chamfer">開始 5 回合盲計特訓（Space）</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       UNIFIED GLOBAL SETTINGS OVERLAY (Audio + Controls + Camera)
+       ============================================================ -->
+  <div id="settings-overlay" class="hidden">
+    <div class="settings-shell glass-panel" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+      <div class="settings-head">
+        <div>
+          <div class="eyebrow">SYSTEM PREFERENCES</div>
+          <h1 id="settings-title">系統與操控設定</h1>
+        </div>
+        <button id="btn-settings-close" type="button" class="ag-btn"><kbd class="kbd-cap">ESC</kbd> 關閉</button>
+      </div>
+
+      <div class="settings-tabs" role="tablist">
+        <button type="button" class="settings-tab active" data-set-tab="audio" role="tab">🔊 音效音量</button>
+        <button type="button" class="settings-tab" data-set-tab="controls" role="tab">⌨️ 操控與按鍵</button>
+        <button type="button" class="settings-tab" data-set-tab="camera" role="tab">🎥 鏡頭與輔助</button>
+      </div>
+
+      <div class="settings-body">
+        <!-- Audio Tab -->
+        <div id="set-panel-audio" class="set-group">
+          <h2>音訊混音匯流排（Web Audio Bus）</h2>
+          <label class="vol-row">
+            <span>主音量 Master</span>
+            <input id="vol-master" type="range" min="0" max="100" value="85" />
+            <span id="vol-master-val" class="vol-pct">85%</span>
+          </label>
+          <label class="vol-row">
+            <span>賽車引擎 Engine</span>
+            <input id="vol-engine" type="range" min="0" max="100" value="85" />
+            <span id="vol-engine-val" class="vol-pct">85%</span>
+          </label>
+          <label class="vol-row">
+            <span>介面音效 UI SFX</span>
+            <input id="vol-ui" type="range" min="0" max="100" value="85" />
+            <span id="vol-ui-val" class="vol-pct">85%</span>
+          </label>
+          <label class="vol-row">
+            <span>空域環境音 BGM</span>
+            <input id="vol-bgm" type="range" min="0" max="100" value="45" />
+            <span id="vol-bgm-val" class="vol-pct">45%</span>
+          </label>
+          <div style="display:flex;gap:8px;margin-top:6px;">
+            <button id="btn-set-mute" type="button" class="ag-btn">🔊 全部音效：開</button>
+            <button id="btn-set-test-sfx" type="button" class="ag-btn">✦ 試聽介面音效</button>
+          </div>
+        </div>
+
+        <!-- Controls Tab -->
+        <div id="set-panel-controls" class="set-group hidden">
+          <div class="ctrl-device-row">
+            <span>目前偵測裝置（自動切換）</span>
+            <span id="ctrl-device-badge">⌨️ 鍵盤模式</span>
+          </div>
+          <div class="set-group">
+            <h2>智慧彎道軟鎖定（長按 A/D 自動貼合彎道角度）</h2>
+            <div class="seg-group two-col" id="seg-smart-steer">
+              <button type="button" class="seg-btn active" data-smart="on">開啟（貼彎唔打過龍）</button>
+              <button type="button" class="seg-btn" data-smart="off">關閉（純手動滿軚）</button>
+            </div>
+          </div>
+          <div class="set-group">
+            <h2>轉向靈敏度（Steering Sensitivity）</h2>
+            <div class="seg-group" id="seg-sens">
+              <button type="button" class="seg-btn" data-sens="0.8">柔順 0.8x</button>
+              <button type="button" class="seg-btn active" data-sens="1">標準 1.0x</button>
+              <button type="button" class="seg-btn" data-sens="1.25">銳利 1.25x</button>
+            </div>
+          </div>
+          <div class="set-group">
+            <h2>鍵盤油門 / 煞車漸進速度</h2>
+            <div class="seg-group two-col" id="seg-pedal">
+              <button type="button" class="seg-btn active" data-pedal="SMOOTH">柔和漸進</button>
+              <button type="button" class="seg-btn" data-pedal="FAST">競技直踩</button>
+            </div>
+          </div>
+          <div class="set-group">
+            <h2>自訂鍵盤按鍵（點按後撳新鍵，Esc 取消）</h2>
+            <div id="rebind-list" class="rebind-grid"></div>
+          </div>
+        </div>
+
+        <!-- Camera Tab -->
+        <div id="set-panel-camera" class="set-group hidden">
+          <div class="set-group">
+            <h2>3D 鏡頭與震動舒適度</h2>
+            <div class="seg-group" id="seg-cam">
+              <button type="button" class="seg-btn active" data-cam="DYNAMIC">標準動感</button>
+              <button type="button" class="seg-btn" data-cam="COMFORT">柔順防暈</button>
+              <button type="button" class="seg-btn" data-cam="NO_SHAKE">關閉震動</button>
+            </div>
+          </div>
+          <div class="set-group">
+            <h2>預設賽中攝影視角（賽中按 C 即時切換）</h2>
+            <div class="seg-group two-col" id="seg-cam-mode">
+              <button type="button" class="seg-btn active" data-cam-mode="CHASE">尾隨動感視角 (Chase)</button>
+              <button type="button" class="seg-btn" data-cam-mode="TCAM">車頂轉播視角 (T-Cam)</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="settings-foot">
+        <button id="btn-ctrl-reset" type="button" class="ag-btn">恢復預設</button>
+        <button id="btn-settings-done" type="button" class="ag-btn primary chamfer">儲存並完成</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- WebGL Context Lost Recovery Toast -->
+  <div id="webgl-lost-toast" class="glass-panel hidden" role="alert" aria-live="assertive">
+    ⚠️ 3D 渲染內容暫時中斷，正在嘗試自動恢復 WebGL 畫面...
+  </div>
+
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>
